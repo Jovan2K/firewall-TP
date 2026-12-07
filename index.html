@@ -639,16 +639,27 @@ function saveLocalDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
 
 async function detectServiceMode() {
   const badge = document.getElementById("srvBadge");
-  const isLocalHost = (location.hostname === "localhost" || location.hostname === "127.0.0.1" || /^\d+\.\d+\.\d+\.\d+$/.test(location.hostname));
-  if (location.protocol.startsWith("http") && isLocalHost) {
+  if (location.protocol.startsWith("http")) {
     try {
       const r = await fetch("/api/health", { cache: "no-store" });
       if (r.ok) {
         const j = await r.json();
+        if (j.ok && j.mode === "supabase") {
+          serviceMode = "server";
+          badge.textContent = "☁️ Supabase Cloud";
+          badge.style.background = "rgba(16,185,129,0.28)";
+          return;
+        }
         if (j.ok && j.mode === "server") {
           serviceMode = "server";
           badge.textContent = "🟢 Server SQLite";
           badge.style.background = "rgba(16,185,129,0.28)";
+          return;
+        }
+        if (j.mode === "unconfigured") {
+          serviceMode = "web";
+          badge.textContent = "⚠️ Env Supabase Belum Diisi";
+          badge.style.background = "rgba(245,158,11,0.35)";
           return;
         }
       }
@@ -1061,7 +1072,7 @@ function renderGuruTable() {
       <td><span class="badge b-fw">${esc(s.jalur)}</span></td>
       <td>${s.skor_praktik}</td><td>${s.skor_kuis}</td><td><b>${s.nilai_akhir}</b></td>
       <td><span class="badge ${s.nilai_akhir >= 75 ? "b-acc" : "b-drp"}">${s.nilai_akhir >= 75 ? "Tuntas" : "Belum"}</span></td>
-      <td style="font-size:11.5px;color:var(--muted);">${esc(s.updated_at)}</td>
+      <td style="font-size:11.5px;color:var(--muted);">${esc(fmtTime(s.updated_at))}</td>
     </tr>
   `).join("");
 }
@@ -1094,7 +1105,7 @@ async function renderAdminDashboard() {
   const lb = document.getElementById("adminLogsBody");
   lb.innerHTML = !logs.length
     ? '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Belum ada log aktivitas tercatat.</td></tr>'
-    : logs.map(l => `<tr><td style="font-size:11.5px;color:var(--muted);">${esc(l.time)}</td><td><b>${esc(l.username)}</b></td><td><span class="badge ${l.role==="admin"?"b-drp":(l.role==="guru"?"b-in":"b-fw")}">${esc(l.role)}</span></td><td><code>${esc(l.action)}</code></td><td style="font-size:12px;">${esc(l.detail)}</td></tr>`).join("");
+    : logs.map(l => `<tr><td style="font-size:11.5px;color:var(--muted);">${esc(fmtTime(l.time))}</td><td><b>${esc(l.username)}</b></td><td><span class="badge ${l.role==="admin"?"b-drp":(l.role==="guru"?"b-in":"b-fw")}">${esc(l.role)}</span></td><td><code>${esc(l.action)}</code></td><td style="font-size:12px;">${esc(l.detail)}</td></tr>`).join("");
 
   document.getElementById("adminUsersBody").innerHTML = users.map(u => `
     <tr><td><b>${esc(u.username)}</b><div style="font-size:11px;color:var(--muted);">${esc(u.full_name || "")}</div></td><td><span class="badge b-fw">${esc(u.role)}</span></td><td>${u.active ? '<span class="badge b-acc">Aktif</span>' : '<span class="badge b-drp">Nonaktif</span>'}</td><td><button class="icon-btn" onclick="toggleUser(${u.id})">${u.active ? "Matikan" : "Aktifkan"}</button> ${u.username !== "admin" ? `<button class="icon-btn" onclick="delUser(${u.id})">✕</button>` : ""}</td></tr>
@@ -1135,6 +1146,14 @@ async function clearRealData() {
   if (serviceMode === "server") await apiPost("/api/admin/clear-data", {});
   else { db.students = []; db.accessLogs = []; saveLocalDB(); }
   renderAdminDashboard();
+}
+function fmtTime(ts) {
+  if (!ts || ts === "-") return "-";
+  if (String(ts).includes("T") && String(ts).length > 16) {
+    const d = new Date(ts);
+    if (!isNaN(d.getTime())) return d.toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
+  }
+  return String(ts);
 }
 function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 

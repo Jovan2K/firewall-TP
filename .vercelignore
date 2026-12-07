@@ -1,6 +1,7 @@
 server.py
 start_server.bat
 schema.sql
+supabase_schema.sql
 *.db
 *.sqlite
 __pycache__/
