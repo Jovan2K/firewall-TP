@@ -493,10 +493,10 @@
             <div class="s-box" style="background:#f0fdfa; border-color:#5eead4;"><div style="font-size:12px;color:var(--muted);">Nilai Akhir</div><div class="s-num" style="color:var(--teal);" id="outAkhir">0</div><div style="font-size:12px;color:var(--muted);">Batas Tuntas: 75</div></div>
           </div>
 
-          <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:11px; padding:12px 15px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div id="hasilSaveBox" style="background:#f0fdf4; border:1px solid #86efac; border-radius:11px; padding:12px 15px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
             <div>
-              <b style="color:#166534;">✔ Nilai Tersimpan ke Database!</b>
-              <div style="font-size:12px; color:#15803d;">Guru dapat langsung memantau hasilmu dari Dashboard Guru.</div>
+              <b id="hasilSaveTitle" style="color:#166534;">✔ Nilai Tersimpan ke Database!</b>
+              <div id="hasilSaveDesc" style="font-size:12px; color:#15803d;">Guru dapat langsung memantau hasilmu dari Dashboard Guru.</div>
             </div>
             <button class="btn btn-green" onclick="downloadCsv()">💾 Unduh Bukti Nilai (.csv)</button>
           </div>
@@ -662,6 +662,13 @@ async function detectServiceMode() {
           badge.style.background = "rgba(245,158,11,0.35)";
           return;
         }
+        if (j.mode === "error") {
+          serviceMode = "web";
+          badge.textContent = "❌ Supabase Error";
+          badge.title = j.error || "Koneksi Supabase bermasalah";
+          badge.style.background = "rgba(239,68,68,0.35)";
+          return;
+        }
       }
     } catch (e) {}
   }
@@ -673,8 +680,15 @@ async function apiPost(endpoint, payload) {
   if (serviceMode !== "server") return null;
   const headers = { "Content-Type": "application/json" };
   if (authToken) headers["Authorization"] = "Bearer " + authToken;
-  const r = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify(payload) });
-  return await r.json().then(d => ({ status: r.status, data: d }));
+  try {
+    const r = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify(payload) });
+    const raw = await r.text();
+    let data = {};
+    try { data = raw ? JSON.parse(raw) : {}; } catch (e) { data = { error: raw.slice(0, 200) || `HTTP ${r.status}` }; }
+    return { status: r.status, data };
+  } catch (e) {
+    return { status: 0, data: { error: e.message || "Gagal terhubung ke server" } };
+  }
 }
 
 async function logEvent(user, role, action, detail) {
@@ -942,11 +956,20 @@ function renderPractice() {
   if (cleared === vis.length && vis.length > 0) document.getElementById("st-praktik").classList.add("done");
 }
 
-function enterQuiz() {
+let lastSaveOk = true;
+let lastSaveErr = "";
+
+async function enterQuiz() {
   const vis = getVisibleWaves();
   const cleared = vis.filter(w => waveStatus[w.id] === "clear").length;
   const prakScore = Math.round((cleared / vis.length) * 100);
-  logEvent(session.username, "siswa", "SELESAI_PRAKTIK", `Skor Praktik: ${prakScore} (${cleared}/${vis.length})`);
+  const akhir = Math.round((prakScore * 0.5) + (quizScore * 0.5));
+  const ruleStr = rules.map((r, i) => `#${i}[${r.chain}:${r.src}->${r.target}=${r.action}]`).join("; ") || "(Kosong)";
+  if (serviceMode === "server" && session.role === "siswa") {
+    await apiPost("/api/student/submit", { jalur: session.level, skorPraktik: prakScore, skorKuis: quizScore, nilaiAkhir: akhir, xp, rules: ruleStr });
+  } else {
+    logEvent(session.username, "siswa", "SELESAI_PRAKTIK", `Skor Praktik: ${prakScore} (${cleared}/${vis.length})`);
+  }
   goStep("kuis");
 }
 
@@ -967,8 +990,15 @@ async function submitQuiz() {
   const akhir = Math.round((prakScore * 0.5) + (quizScore * 0.5));
   const ruleStr = rules.map((r, i) => `#${i}[${r.chain}:${r.src}->${r.target}=${r.action}]`).join("; ") || "(Kosong)";
 
+  lastSaveOk = true;
+  lastSaveErr = "";
   if (serviceMode === "server") {
-    await apiPost("/api/student/submit", { jalur: session.level, skorPraktik: prakScore, skorKuis: quizScore, nilaiAkhir: akhir, xp, rules: ruleStr });
+    const res = await apiPost("/api/student/submit", { jalur: session.level, skorPraktik: prakScore, skorKuis: quizScore, nilaiAkhir: akhir, xp, rules: ruleStr });
+    if (!res || res.status !== 200 || !res.data || res.data.ok === false) {
+      lastSaveOk = false;
+      lastSaveErr = (res && res.data && res.data.error) ? res.data.error : `HTTP ${res ? res.status : "error"}`;
+      alert("⚠️ Gagal menyimpan nilai ke database server: " + lastSaveErr + "\n\nSilakan unduh bukti CSV agar nilaimu aman.");
+    }
   } else {
     const nowStr = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
     const existing = db.students.find(s => s.username === session.username);
@@ -1004,6 +1034,23 @@ function renderHasil() {
   document.getElementById("outAkhir").textContent = akhir;
   const b = document.getElementById("outPredikat");
   b.textContent = pred; b.className = "badge " + (akhir >= 75 ? "b-acc" : "b-drp");
+
+  const box = document.getElementById("hasilSaveBox");
+  const ttl = document.getElementById("hasilSaveTitle");
+  const dsc = document.getElementById("hasilSaveDesc");
+  if (serviceMode === "server" && lastSaveOk) {
+    box.style.background = "#f0fdf4"; box.style.borderColor = "#86efac";
+    ttl.style.color = "#166534"; ttl.textContent = "✔ Nilai Tersimpan ke Database Cloud!";
+    dsc.style.color = "#15803d"; dsc.textContent = "Guru dapat langsung memantau hasilmu dari Dashboard Guru.";
+  } else if (serviceMode === "server") {
+    box.style.background = "#fef2f2"; box.style.borderColor = "#fca5a5";
+    ttl.style.color = "#991b1b"; ttl.textContent = "❌ Gagal Menyimpan ke Database Server!";
+    dsc.style.color = "#b91c1c"; dsc.textContent = (lastSaveErr || "Terjadi gangguan koneksi/database.") + " Segera unduh bukti CSV!";
+  } else {
+    box.style.background = "#fffbeb"; box.style.borderColor = "#fcd34d";
+    ttl.style.color = "#92400e"; ttl.textContent = "⚠️ Tersimpan Lokal di Browser Ini Saja (Mode Offline/Web)";
+    dsc.style.color = "#b45309"; dsc.textContent = "Server database belum terhubung, sehingga nilai belum masuk ke dashboard guru di perangkat lain. Unduh CSV sebagai bukti!";
+  }
 }
 
 function downloadCsv() {
@@ -1022,15 +1069,48 @@ function triggerCsv(content, filename) {
 // ==================== 6. GURU & 7. ADMIN ====================
 let guruStudents = [];
 
+function showGuruError(msg) {
+  guruStudents = [];
+  const tb = document.getElementById("guruTbody");
+  tb.innerHTML = "";
+  const tr = document.createElement("tr");
+  const td = document.createElement("td");
+  td.colSpan = 9;
+  td.style.cssText = "text-align:center;padding:24px;color:#b91c1c;background:#fef2f2;";
+  td.textContent = msg;
+  tr.appendChild(td);
+  tb.appendChild(tr);
+}
+
 async function renderGuruDashboard() {
+  let banner = document.getElementById("guruModeBanner");
+  if (!banner) {
+    const body = document.querySelector("#page-guru .card-body");
+    if (body) {
+      banner = document.createElement("div");
+      banner.id = "guruModeBanner";
+      banner.style.cssText = "display:none;margin-bottom:12px;padding:10px 14px;border-radius:10px;font-size:12.5px;border:1px solid #fcd34d;background:#fffbeb;color:#92400e;";
+      body.prepend(banner);
+    }
+  }
   if (serviceMode === "server") {
-    const r = await fetch("/api/students", { headers: { Authorization: "Bearer " + authToken } });
-    if (r.ok) {
-      const j = await r.json();
-      guruStudents = j.students;
-      document.getElementById("guruClassCode").value = j.settings.class_code || "";
+    if (banner) banner.style.display = "none";
+    try {
+      const r = await fetch("/api/students", { headers: { Authorization: "Bearer " + authToken }, cache: "no-store" });
+      const raw = await r.text();
+      let j = {};
+      try { j = raw ? JSON.parse(raw) : {}; } catch (e) { j = { error: raw.slice(0, 180) || `HTTP ${r.status}` }; }
+      if (!r.ok) return showGuruError(`❌ Gagal memuat rekapan siswa (${r.status}): ${j.error || "Terjadi kesalahan pada server"}`);
+      guruStudents = Array.isArray(j.students) ? j.students : [];
+      document.getElementById("guruClassCode").value = (j.settings && j.settings.class_code) || "";
+    } catch (e) {
+      return showGuruError(`❌ Koneksi ke server gagal: ${e.message || "Network error"}`);
     }
   } else {
+    if (banner) {
+      banner.style.display = "block";
+      banner.innerHTML = "⚠️ <b>Mode Lokal Browser (localStorage):</b> Koneksi ke server/Supabase belum aktif (cek badge di kanan atas). Dashboard ini hanya menampilkan siswa yang mengerjakan dari <b>browser & perangkat ini saja</b>, bukan dari HP/PC siswa lain.";
+    }
     guruStudents = db.students;
     document.getElementById("guruClassCode").value = db.classCode || "";
   }

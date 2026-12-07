@@ -82,6 +82,12 @@ def sb_req(path: str, method: str = "GET", body=None, prefer: str = None):
         return e.code, err_obj
 
 
+def sb_err_msg(res, status: int) -> str:
+    if isinstance(res, dict):
+        return str(res.get("message") or res.get("error") or res.get("hint") or res)
+    return f"HTTP {status}: {res}"
+
+
 def ensure_initial_staff():
     """Pastikan akun admin & guru awal serta kode kelas tersedia tanpa dummy siswa."""
     st, rows = sb_req("users?username=in.(admin,guru)&select=username")
@@ -143,11 +149,19 @@ class handler(BaseHTTPRequestHandler):
             return verify_token(auth[7:].strip())
         return None
 
+    def _route_path(self) -> str:
+        parsed = urllib.parse.urlparse(self.path)
+        qs = urllib.parse.parse_qs(parsed.query)
+        route = qs.get("route", [""])[0].strip()
+        if route:
+            return route if route.startswith("/") else "/" + route
+        return parsed.path
+
     def do_OPTIONS(self):
         self._send_json(200, {"ok": True})
 
     def do_GET(self):
-        path = urllib.parse.urlparse(self.path).path
+        path = self._route_path()
 
         if not SUPABASE_URL or not SUPABASE_KEY:
             if path == "/api/health":
@@ -157,7 +171,9 @@ class handler(BaseHTTPRequestHandler):
         try:
             if path == "/api/health":
                 ensure_initial_staff()
-                _, rows = sb_req("settings?key=eq.class_code&select=value")
+                st_cfg, rows = sb_req("settings?key=eq.class_code&select=value")
+                if st_cfg != 200:
+                    return self._send_json(500, {"ok": False, "mode": "error", "error": f"Koneksi Supabase gagal: {sb_err_msg(rows, st_cfg)}"})
                 has_code = bool(rows and isinstance(rows, list) and rows[0].get("value"))
                 return self._send_json(200, {"ok": True, "mode": "supabase", "requireCode": has_code})
 
@@ -165,26 +181,36 @@ class handler(BaseHTTPRequestHandler):
                 sess = self._auth_session()
                 if not sess or sess["role"] not in ("guru", "admin"):
                     return self._send_json(401, {"error": "Unauthorized"})
-                _, students = sb_req("students?select=*&order=id.desc")
-                _, cfg_rows = sb_req("settings?select=key,value")
-                settings = {r["key"]: r["value"] for r in (cfg_rows or [])}
-                return self._send_json(200, {"students": students or [], "settings": settings})
+                st_stu, students = sb_req("students?select=*&order=id.desc")
+                if st_stu != 200 or not isinstance(students, list):
+                    return self._send_json(500, {"error": f"Gagal membaca tabel students: {sb_err_msg(students, st_stu)}"})
+                st_cfg, cfg_rows = sb_req("settings?select=key,value")
+                if st_cfg != 200 or not isinstance(cfg_rows, list):
+                    return self._send_json(500, {"error": f"Gagal membaca tabel settings: {sb_err_msg(cfg_rows, st_cfg)}"})
+                settings = {r["key"]: r["value"] for r in cfg_rows}
+                return self._send_json(200, {"students": students, "settings": settings})
 
             if path == "/api/admin/overview":
                 sess = self._auth_session()
                 if not sess or sess["role"] != "admin":
                     return self._send_json(401, {"error": "Unauthorized"})
-                _, users = sb_req("users?select=id,username,full_name,kelas,role,active,created_at&order=id.asc")
-                _, logs = sb_req("access_logs?select=*&order=id.desc&limit=200")
-                _, students = sb_req("students?select=*&order=id.desc")
-                return self._send_json(200, {"users": users or [], "logs": logs or [], "students": students or []})
+                st_u, users = sb_req("users?select=id,username,full_name,kelas,role,active,created_at&order=id.asc")
+                st_l, logs = sb_req("access_logs?select=*&order=id.desc&limit=200")
+                st_s, students = sb_req("students?select=*&order=id.desc")
+                if st_u != 200 or not isinstance(users, list):
+                    return self._send_json(500, {"error": f"Gagal membaca tabel users: {sb_err_msg(users, st_u)}"})
+                return self._send_json(200, {
+                    "users": users,
+                    "logs": logs if isinstance(logs, list) else [],
+                    "students": students if isinstance(students, list) else [],
+                })
 
-            return self._send_json(404, {"error": "Endpoint tidak ditemukan"})
+            return self._send_json(404, {"error": f"Endpoint tidak ditemukan: {path}"})
         except Exception as ex:
             return self._send_json(500, {"error": str(ex)})
 
     def do_POST(self):
-        path = urllib.parse.urlparse(self.path).path
+        path = self._route_path()
         if not SUPABASE_URL or not SUPABASE_KEY:
             return self._send_json(500, {"error": "Konfigurasi Supabase belum diisi di Environment Variables Vercel."})
 
@@ -237,17 +263,19 @@ class handler(BaseHTTPRequestHandler):
                 if exist and isinstance(exist, list) and len(exist) > 0:
                     return self._send_json(409, {"error": "Username sudah dipakai, gunakan username lain."})
 
-                st_u, _ = sb_req("users", "POST", {
+                st_u, res_u = sb_req("users", "POST", {
                     "username": u, "full_name": nama, "kelas": kelas,
                     "pass_hash": hash_pw(p), "role": "siswa", "active": True,
                 })
-                if st_u not in (200, 201):
-                    return self._send_json(500, {"error": "Gagal membuat akun di database"})
+                if st_u not in (200, 201, 204):
+                    return self._send_json(500, {"error": f"Gagal membuat akun di database: {sb_err_msg(res_u, st_u)}"})
 
-                sb_req("students", "POST", {
+                st_st, res_st = sb_req("students?on_conflict=username", "POST", {
                     "username": u, "nama": nama, "kelas": kelas, "jalur": "Pemula",
                     "skor_praktik": 0, "skor_kuis": 0, "nilai_akhir": 0, "xp": 0, "rules": "Belum mulai praktik",
-                })
+                }, prefer="resolution=merge-duplicates")
+                if st_st not in (200, 201, 204):
+                    return self._send_json(500, {"error": f"Gagal mendaftarkan profil siswa: {sb_err_msg(res_st, st_st)}"})
                 add_log(u, "siswa", "DAFTAR_SISWA", f"Akun baru: {nama} ({kelas})")
                 tok = make_token({"username": u, "role": "siswa", "full_name": nama, "kelas": kelas})
                 return self._send_json(200, {"token": tok, "username": u, "role": "siswa", "fullName": nama, "kelas": kelas})
@@ -267,7 +295,7 @@ class handler(BaseHTTPRequestHandler):
                 na = int(body.get("nilaiAkhir", 0))
                 xp_val = int(body.get("xp", 0))
                 rules_txt = str(body.get("rules", ""))
-                sb_req("students?on_conflict=username", "POST", {
+                st_sub, res_sub = sb_req("students?on_conflict=username", "POST", {
                     "username": sess["username"],
                     "nama": sess["full_name"],
                     "kelas": sess["kelas"],
@@ -279,12 +307,16 @@ class handler(BaseHTTPRequestHandler):
                     "rules": rules_txt,
                     "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 }, prefer="resolution=merge-duplicates")
+                if st_sub not in (200, 201, 204):
+                    return self._send_json(500, {"error": f"Gagal menyimpan nilai ke Supabase: {sb_err_msg(res_sub, st_sub)}"})
                 add_log(sess["username"], "siswa", "SELESAI_KUIS", f"Nilai Akhir: {na} ({jalur})")
                 return self._send_json(200, {"ok": True})
 
             if path == "/api/guru/settings" and sess["role"] in ("guru", "admin"):
                 if "classCode" in body:
-                    sb_req("settings?on_conflict=key", "POST", {"key": "class_code", "value": str(body["classCode"]).strip()}, prefer="resolution=merge-duplicates")
+                    st_set, res_set = sb_req("settings?on_conflict=key", "POST", {"key": "class_code", "value": str(body["classCode"]).strip()}, prefer="resolution=merge-duplicates")
+                    if st_set not in (200, 201, 204):
+                        return self._send_json(500, {"error": f"Gagal menyimpan kode kelas: {sb_err_msg(res_set, st_set)}"})
                     add_log(sess["username"], sess["role"], "UBAH_KODE_KELAS", str(body.get("classCode", "")))
                 return self._send_json(200, {"ok": True})
 
