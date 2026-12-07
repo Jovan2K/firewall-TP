@@ -3,1012 +3,758 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LabNet Shield — Belajar Firewall MikroTik untuk SMK TKJ</title>
+<title>LabNet Shield — Cyber Defense Semi-Game TKJ</title>
 <style>
   :root {
     --bg: #f1f5f9;
     --card: #ffffff;
     --navy: #0f172a;
-    --navy-2: #1e293b;
+    --slate: #1e293b;
     --border: #cbd5e1;
-    --text: #0f172a;
     --muted: #475569;
     --blue: #2563eb;
-    --blue-soft: #dbeafe;
     --teal: #0d9488;
-    --teal-soft: #ccfbf1;
     --green: #059669;
-    --green-soft: #d1fae5;
     --red: #dc2626;
-    --red-soft: #fee2e2;
     --amber: #d97706;
-    --amber-soft: #fef3c7;
     --purple: #7c3aed;
-    --purple-soft: #ede9fe;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-family: 'Segoe UI', system-ui, sans-serif;
     background: var(--bg);
-    color: var(--text);
+    color: var(--navy);
     min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    font-size: 13.5px;
-    line-height: 1.45;
+    font-size: 14px;
   }
 
-  /* Header & Navigation */
+  /* Header */
   header {
-    background: linear-gradient(90deg, #0f172a 0%, #1e3a5f 65%, #0f766e 100%);
+    background: linear-gradient(90deg, #0f172a 0%, #1e3a5f 60%, #0f766e 100%);
     color: #fff;
-    padding: 12px 20px;
+    padding: 11px 20px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
   }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand-logo {
-    width: 42px; height: 42px; border-radius: 11px;
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-icon {
+    width: 40px; height: 40px; border-radius: 10px;
     background: linear-gradient(135deg, #14b8a6, #3b82f6);
-    display: grid; place-items: center; font-size: 22px;
-    box-shadow: 0 4px 12px rgba(20, 184, 166, 0.35);
+    display: grid; place-items: center; font-size: 20px;
   }
-  .brand h1 { font-size: 17px; font-weight: 800; }
+  .brand h1 { font-size: 16.5px; font-weight: 800; }
   .brand p { font-size: 11.5px; color: #cbd5e1; }
 
-  .nav-tabs {
-    display: flex;
-    gap: 6px;
+  .stepper {
+    display: flex; flex-wrap: wrap; gap: 4px;
     background: rgba(15, 23, 42, 0.55);
-    padding: 4px;
-    border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.15);
+    padding: 4px; border-radius: 10px;
   }
-  .nav-tab {
-    border: none;
-    background: transparent;
-    color: #cbd5e1;
-    padding: 8px 14px;
-    border-radius: 7px;
-    cursor: pointer;
-    font-size: 12.5px;
-    font-weight: 700;
-    transition: 0.15s;
+  .step-pill {
+    border: none; background: transparent; color: #94a3b8;
+    padding: 6px 11px; border-radius: 7px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
-  .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
-  .nav-tab.active { background: #14b8a6; color: #042f2e; box-shadow: 0 2px 8px rgba(20,184,166,0.4); }
+  .step-pill.active { background: #14b8a6; color: #042f2e; }
+  .step-pill.done { color: #6ee7b7; }
+  .step-pill:disabled { opacity: 0.45; cursor: not-allowed; }
 
-  .container {
-    max-width: 1560px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 14px 16px 24px;
-    flex: 1;
+  .user-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.12);
+    padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
   }
-  .tab-page { display: none; }
-  .tab-page.active { display: block; }
 
-  /* Reusable Cards & Buttons */
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
-    overflow: hidden;
-  }
-  .card-head {
-    background: #f8fafc;
-    border-bottom: 1px solid var(--border);
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 13.5px;
-    color: var(--navy);
-  }
-  .card-body { padding: 14px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 16px 16px 32px; }
+  .page { display: none; }
+  .page.active { display: block; }
 
+  /* Buttons & Inputs */
   .btn {
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--navy);
-    padding: 7px 12px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    transition: 0.15s;
+    border: 1px solid var(--border); background: #fff; color: var(--navy);
+    padding: 8px 13px; border-radius: 8px; cursor: pointer;
+    font-size: 12.5px; font-weight: 700; transition: 0.15s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
-  .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .btn:hover { background: #f8fafc; border-color: #94a3b8; }
   .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
   .btn-primary:hover { background: #1d4ed8; }
   .btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
   .btn-teal:hover { background: #0f766e; }
-  .btn-success { background: var(--green); border-color: var(--green); color: #fff; }
-  .btn-success:hover { background: #047857; }
-  .btn-danger { background: var(--red-soft); border-color: #fca5a5; color: var(--red); }
-  .btn-danger:hover { background: #fecaca; }
-  .btn-safe { background: var(--amber-soft); border-color: #fcd34d; color: #92400e; }
-  .btn-safe.on { background: var(--green-soft); border-color: #34d399; color: #065f46; }
+  .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-green:hover { background: #047857; }
+  .btn-danger { background: #fee2e2; border-color: #fca5a5; color: var(--red); }
+  .btn-amber { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
 
-  select, input[type="text"] {
-    background: #fff;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 7px;
-    padding: 6px 9px;
-    font-size: 12px;
-    outline: none;
-    width: 100%;
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); overflow: hidden;
   }
-  select:focus, input[type="text"]:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+  .card-head {
+    background: #f8fafc; border-bottom: 1px solid var(--border);
+    padding: 11px 16px; font-weight: 800; font-size: 14.5px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .card-body { padding: 16px; }
 
-  /* ==================== TAB 1: PAHAMI KONSEP ==================== */
-  .hero-banner {
-    background: linear-gradient(120deg, #0f172a 0%, #1e3a5f 100%);
-    color: #fff;
-    border-radius: 14px;
-    padding: 18px 22px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 16px;
+  .field { margin-bottom: 11px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%; padding: 8px 11px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 13.5px; background: #fff; outline: none;
   }
-  .hero-banner h2 { font-size: 20px; margin-bottom: 5px; }
-  .hero-banner p { color: #cbd5e1; max-width: 760px; font-size: 13.5px; }
+  .field input:focus, .field select:focus { border-color: var(--teal); }
 
-  .concept-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-  }
-  @media (max-width: 980px) { .concept-grid { grid-template-columns: 1fr; } }
+  /* ==================== 1. BERANDA & LOGIN ==================== */
+  .home-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; }
+  @media (max-width: 900px) { .home-grid { grid-template-columns: 1fr; } }
+  .hero-img { width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; }
 
-  .illus-box {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 10px;
-    margin-bottom: 10px;
+  .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+  .role-tab {
+    border: 1px solid var(--border); background: #f8fafc; padding: 9px; border-radius: 9px;
+    font-weight: 800; font-size: 12.5px; cursor: pointer; text-align: center;
   }
-  .illus-box svg { width: 100%; height: auto; display: block; }
-  .easy-note {
-    background: var(--blue-soft);
-    border-left: 4px solid var(--blue);
-    padding: 9px 12px;
-    border-radius: 6px;
-    font-size: 12.5px;
-    color: #1e3a8a;
-  }
-  .easy-note.teal { background: var(--teal-soft); border-color: var(--teal); color: #134e4a; }
-  .easy-note.amber { background: var(--amber-soft); border-color: var(--amber); color: #78350f; }
+  .role-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
 
-  /* ==================== TAB 2: LAB SIMULASI ==================== */
-  .sim-topbar {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 14px;
-    margin-bottom: 12px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+  .lvl-card {
+    border: 2px solid var(--border); border-radius: 11px; padding: 10px 13px;
+    cursor: pointer; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
-  .seg-group {
-    display: inline-flex;
-    background: #e2e8f0;
-    border-radius: 8px;
-    padding: 3px;
-    gap: 2px;
-  }
-  .seg-btn {
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    padding: 5px 11px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 12px;
-    font-weight: 700;
-  }
-  .seg-btn.active { background: var(--navy); color: #fff; }
-
-  .mission-strip {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  @media (max-width: 1050px) { .mission-strip { grid-template-columns: repeat(2, 1fr); } }
-  .mission-chip {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 8px 10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 11.8px;
-  }
-  .mission-chip.done { background: var(--green-soft); border-color: #34d399; color: #065f46; }
-  .m-num {
-    width: 24px; height: 24px; border-radius: 50%;
-    background: #e2e8f0; color: var(--navy);
-    display: grid; place-items: center; font-weight: 800; font-size: 11px; flex-shrink: 0;
-  }
-  .mission-chip.done .m-num { background: var(--green); color: #fff; }
-
-  .sim-grid {
-    display: grid;
-    grid-template-columns: 1.15fr 1.15fr 0.92fr;
-    gap: 12px;
-  }
-  @media (max-width: 1200px) { .sim-grid { grid-template-columns: 1fr; } }
-
-  .quick-templates {
-    background: #f8fafc;
-    border: 1px dashed #94a3b8;
-    border-radius: 8px;
-    padding: 8px 10px;
-    margin-bottom: 10px;
-  }
-  .quick-templates-title { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
-  .quick-btns { display: flex; flex-wrap: wrap; gap: 5px; }
-  .q-btn {
-    border: 1px solid #cbd5e1;
-    background: #fff;
-    color: var(--navy);
-    padding: 4px 8px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .q-btn:hover { border-color: var(--blue); background: var(--blue-soft); }
-
-  .rule-form {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .field label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
-  .field.span-2 { grid-column: span 2; }
-  .form-footer {
-    grid-column: span 2;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding-top: 2px;
+  .lvl-card.selected { border-color: var(--teal); background: #f0fdfa; }
+  .demo-box {
+    margin-top: 12px; background: #f8fafc; border: 1px dashed #94a3b8;
+    border-radius: 9px; padding: 9px 11px; font-size: 12px; color: var(--muted);
   }
 
-  .hint-banner {
-    background: var(--amber-soft);
-    border: 1px solid #fcd34d;
-    border-radius: 8px;
-    padding: 8px 10px;
-    font-size: 11.8px;
-    color: #78350f;
-    margin-bottom: 10px;
-    display: none;
+  /* ==================== 2. MATERI UMUM ==================== */
+  .concept-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .concept-grid { grid-template-columns: 1fr; } }
+  .img-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column;
   }
-  .hint-banner.show { display: block; }
+  .img-card-head { padding: 11px 15px; font-weight: 800; background: #f8fafc; border-bottom: 1px solid var(--border); }
+  .img-frame { padding: 12px; flex: 1; display: grid; place-items: center; }
+  .img-frame img { width: 100%; max-height: 245px; object-fit: contain; border-radius: 10px; }
+  .img-cap { padding: 10px 14px; background: #eff6ff; border-top: 1px solid #dbeafe; font-size: 13px; font-weight: 600; color: #1e3a8a; text-align: center; }
 
-  .table-wrap { border: 1px solid var(--border); border-radius: 9px; overflow: auto; max-height: 320px; }
-  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-  th { background: #f1f5f9; color: var(--navy); padding: 7px 6px; text-align: left; border-bottom: 1px solid var(--border); position: sticky; top: 0; }
-  td { padding: 6px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
-  tr.rule-row.disabled { opacity: 0.45; }
-  tr.rule-row.scanning { background: #fef3c7 !important; outline: 2px solid var(--amber); }
-  tr.rule-row.matched-accept { background: #d1fae5 !important; outline: 2px solid var(--green); }
-  tr.rule-row.matched-drop { background: #fee2e2 !important; outline: 2px solid var(--red); }
-
-  .badge { display: inline-block; padding: 2px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 800; text-transform: uppercase; }
-  .b-input { background: var(--purple-soft); color: var(--purple); }
-  .b-forward { background: var(--blue-soft); color: var(--blue); }
-  .b-output { background: #e2e8f0; color: var(--muted); }
-  .b-accept { background: var(--green-soft); color: var(--green); }
-  .b-drop { background: var(--red-soft); color: var(--red); }
-  .b-reject { background: var(--amber-soft); color: var(--amber); }
-
-  .mini-btn {
-    border: 1px solid var(--border); background: #fff; color: var(--muted);
-    border-radius: 4px; padding: 2px 5px; cursor: pointer; font-size: 11px; font-weight: 700;
-  }
-  .mini-btn:hover { color: var(--navy); border-color: var(--blue); }
-
-  /* Center Topology Stage */
-  .topo-stage {
-    position: relative;
-    background: linear-gradient(180deg, #0f172a 0%, #162844 100%);
-    border-radius: 10px;
-    border: 2px solid #334155;
-    overflow: hidden;
-    margin-bottom: 10px;
-  }
-  .topo-stage svg { width: 100%; height: auto; display: block; }
-  .pkt-dot {
-    position: absolute;
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 800;
-    font-family: Consolas, monospace;
-    background: #38bdf8;
-    color: #082f49;
-    box-shadow: 0 0 18px rgba(56, 189, 248, 0.95);
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    display: none;
-    z-index: 10;
-    white-space: nowrap;
-  }
-  .pkt-dot.ok { background: #10b981; color: #fff; box-shadow: 0 0 20px rgba(16, 185, 129, 0.95); }
-  .pkt-dot.blocked { background: #ef4444; color: #fff; box-shadow: 0 0 20px rgba(239, 68, 68, 0.95); }
-
-  .lockout-alert {
-    display: none;
-    background: var(--red-soft);
-    border: 1px solid #f87171;
-    color: #991b1b;
-    border-radius: 8px;
-    padding: 9px 11px;
-    font-size: 12px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-  .lockout-alert.show { display: flex; }
-
-  .narrator {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--teal);
-    border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 12.5px;
-    min-height: 70px;
-  }
-
-  /* Right Test Matrix */
-  .score-box {
-    background: linear-gradient(135deg, #0f172a, #1e3a5f);
-    color: #fff;
-    border-radius: 9px;
-    padding: 10px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
-  .score-big { font-size: 16px; font-weight: 800; color: #5eead4; }
-  .test-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
-  .test-item {
-    border: 1px solid var(--border);
-    background: #f8fafc;
-    border-radius: 8px;
-    padding: 7px 9px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .test-title { font-weight: 700; font-size: 12px; }
-  .test-sub { font-size: 11px; color: var(--muted); }
-  .pill { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); background: #fff; color: var(--muted); white-space: nowrap; }
-  .pill.pass { background: var(--green-soft); color: var(--green); border-color: #34d399; }
-  .pill.fail { background: var(--red-soft); color: var(--red); border-color: #fca5a5; }
-
-  .code-box {
-    background: #0f172a;
-    color: #a5f3fc;
-    border-radius: 8px;
-    padding: 9px;
-    font-family: Consolas, monospace;
-    font-size: 11px;
-    min-height: 115px;
-    max-height: 160px;
-    overflow: auto;
-    white-space: pre-wrap;
-  }
-  .log-line { color: #e2e8f0; margin-bottom: 3px; }
-  .log-line .t { color: #60a5fa; }
-  .log-line .drop { color: #fca5a5; }
-  .log-line .acc { color: #6ee7b7; }
-
-  /* ==================== TAB 3: KUIS & PANDUAN WINBOX ==================== */
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
-
-  .quiz-q {
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 11px;
-    margin-bottom: 10px;
-    background: #f8fafc;
-  }
-  .quiz-q h4 { font-size: 13px; margin-bottom: 7px; color: var(--navy); }
-  .quiz-opt {
-    display: block;
-    padding: 5px 8px;
-    margin-bottom: 4px;
-    border-radius: 6px;
-    cursor: pointer;
+  .port-strip {
+    margin-top: 14px; background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 15px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px;
     font-size: 12.5px;
   }
-  .quiz-opt:hover { background: #e2e8f0; }
-  .quiz-feedback { margin-top: 6px; font-size: 12px; font-weight: 700; display: none; }
+  .port-pill { background: #f1f5f9; border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-weight: 700; }
 
-  .step-card {
-    display: flex;
-    gap: 11px;
-    padding: 10px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    margin-bottom: 9px;
-    background: #f8fafc;
+  /* ==================== 3. SEMI-GAME PRAKTIK ==================== */
+  .hud {
+    background: linear-gradient(90deg, #0f172a, #1e293b);
+    color: #fff; border-radius: 13px; padding: 11px 16px; margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .step-badge {
-    width: 28px; height: 28px; border-radius: 8px;
-    background: var(--blue); color: #fff;
-    display: grid; place-items: center; font-weight: 800; flex-shrink: 0;
+  .hud-stats { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; font-weight: 800; font-size: 14px; }
+  .hud-pill { background: rgba(255,255,255,0.1); padding: 5px 11px; border-radius: 8px; }
+  .xp-val { color: #fde047; }
+  .wave-val { color: #5eead4; }
+
+  .sim-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+  @media (max-width: 980px) { .sim-grid { grid-template-columns: 1fr; } }
+
+  .mini-form {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    background: #f8fafc; border: 1px solid #e2e8f0; padding: 11px; border-radius: 10px; margin-bottom: 12px;
   }
+  .mini-form label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+  .mini-form select { width: 100%; padding: 7px 8px; border: 1px solid var(--border); border-radius: 7px; font-size: 12.5px; background: #fff; }
+
+  .rule-list { display: flex; flex-direction: column; gap: 7px; }
+  .rule-item {
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff;
+  }
+  .rule-item.scan { background: #fef3c7; border-color: var(--amber); }
+  .rule-item.hit-ok { background: #d1fae5; border-color: var(--green); }
+  .rule-item.hit-bad { background: #fee2e2; border-color: var(--red); }
+
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+  .b-in { background: #ede9fe; color: #6d28d9; }
+  .b-fw { background: #dbeafe; color: #1d4ed8; }
+  .b-out { background: #e2e8f0; color: #475569; }
+  .b-acc { background: #d1fae5; color: #047857; }
+  .b-drp { background: #fee2e2; color: #b91c1c; }
+
+  .icon-btn { border: 1px solid var(--border); background: #f8fafc; border-radius: 6px; padding: 4px 8px; cursor: pointer; font-weight: 800; }
+
+  .stage { position: relative; background: #0f172a; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
+  .stage svg { width: 100%; height: auto; display: block; }
+  .stage.shake { animation: shake 0.35s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .pkt {
+    position: absolute; padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800;
+    background: #38bdf8; color: #082f49; box-shadow: 0 0 18px rgba(56,189,248,0.95);
+    transform: translate(-50%, -50%); display: none; pointer-events: none; white-space: nowrap;
+  }
+  .pkt.ok { background: #10b981; color: #fff; }
+  .pkt.bad { background: #ef4444; color: #fff; }
+
+  .mission-box {
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .mission-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+  .wave-card {
+    border: 1px solid var(--border); background: #fff; border-radius: 9px;
+    padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .wave-card.clear { background: #d1fae5; border-color: #34d399; }
+  .wave-card.fail { background: #fee2e2; border-color: #f87171; }
+
+  .feedback-line {
+    border-radius: 9px; padding: 9px 12px; font-weight: 700; font-size: 12.5px;
+    background: #f8fafc; border: 1px solid var(--border); margin-bottom: 10px;
+  }
+  .feedback-line.ok { background: #d1fae5; border-color: #34d399; color: #065f46; }
+  .feedback-line.bad { background: #fee2e2; border-color: #f87171; color: #991b1b; }
+
+  .hint-drawer {
+    display: none; background: #fef3c7; border: 1px solid #fcd34d; color: #78350f;
+    border-radius: 8px; padding: 8px 11px; font-size: 12px; margin-bottom: 10px;
+  }
+  .hint-drawer.show { display: block; }
+
+  /* ==================== 4. KUIS & 5. HASIL ==================== */
+  .center-wrap { max-width: 820px; margin: 0 auto; }
+  .q-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; margin-bottom: 11px; }
+  .q-card h4 { font-size: 14px; margin-bottom: 8px; }
+  .q-opt { display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 7px; cursor: pointer; margin-bottom: 3px; }
+  .q-opt:hover { background: #f1f5f9; }
+
+  .score-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 720px) { .score-cards { grid-template-columns: 1fr; } }
+  .s-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 13px; text-align: center; }
+  .s-num { font-size: 27px; font-weight: 900; color: var(--blue); margin: 3px 0; }
+
+  /* ==================== DASHBOARD GURU & ADMIN ==================== */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  @media (max-width: 860px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+  .stat-val { font-size: 24px; font-weight: 900; color: var(--navy); }
+  .stat-lbl { font-size: 12px; color: var(--muted); font-weight: 700; }
+
+  .tbl-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 10px; max-height: 380px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { background: #f1f5f9; padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); position: sticky; top: 0; }
+  td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+
+  .code-snippet {
+    background: #0f172a; color: #a5f3fc; padding: 10px; border-radius: 8px;
+    font-family: Consolas, monospace; font-size: 11px; white-space: pre-wrap; margin: 8px 0;
+  }
+  .nav-footer { margin-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 </style>
 </head>
 <body>
 
 <header>
   <div class="brand">
-    <div class="brand-logo">🛡️</div>
+    <div class="brand-icon">🛡️</div>
     <div>
-      <h1>LabNet Shield — Media Belajar Firewall MikroTik</h1>
-      <p>SMK Negeri 2 Surakarta • Kelas XI TKJ (Fase F) • Disusun oleh Tedy Darmawan (NIM. K3524037)</p>
+      <h1>LabNet Shield — Firewall Defense</h1>
+      <p>SMK Negeri 2 Surakarta • Kelas XI TKJ • Media Semi-Game</p>
     </div>
   </div>
-  <nav class="nav-tabs">
-    <button class="nav-tab active" onclick="openTab('konsep', this)">1. 📖 Pahami Konsep</button>
-    <button class="nav-tab" onclick="openTab('simulasi', this)">2. 🛠️ Lab Simulasi</button>
-    <button class="nav-tab" onclick="openTab('panduan', this)">3. 💻 Kuis &amp; Panduan WinBox</button>
+
+  <nav class="stepper" id="studentStepper">
+    <button class="step-pill active" id="st-beranda" onclick="goStep('beranda')">1. 🏠 Beranda</button>
+    <button class="step-pill" id="st-materi" onclick="goStep('materi')" disabled>2. 📖 Materi</button>
+    <button class="step-pill" id="st-praktik" onclick="goStep('praktik')" disabled>3. 🎮 Praktik</button>
+    <button class="step-pill" id="st-kuis" onclick="goStep('kuis')" disabled>4. 📝 Kuis</button>
+    <button class="step-pill" id="st-hasil" onclick="goStep('hasil')" disabled>5. 🏆 Hasil</button>
   </nav>
+
+  <div id="userChip" class="user-chip" style="display:none;">
+    <span id="userChipTxt">Siswa</span>
+    <button class="btn" style="padding:3px 8px; font-size:11px;" onclick="logout()">Keluar</button>
+  </div>
 </header>
 
-<div class="container">
-  <!-- ==================== TAB 1: PAHAMI KONSEP (ILUSTRASI) ==================== -->
-  <section id="tab-konsep" class="tab-page active">
-    <div class="hero-banner">
-      <div>
-        <h2>Selamat Datang di LabNet Shield! 👋</h2>
-        <p>Sebelum menyentuh Router MikroTik asli di lab, pahami dulu <b>4 konsep dasar Firewall</b> lewat gambar ilustrasi di bawah ini. Kalau sudah paham gambarnya, praktik di WinBox bakal terasa jauh lebih gampang!</p>
-      </div>
-      <button class="btn btn-teal" style="padding:10px 16px; font-size:13px;" onclick="goToSim()">Lanjut ke Lab Simulasi →</button>
-    </div>
-
-    <div class="concept-grid">
-      <!-- ILUSTRASI 1: ANALOGI SATPAM GERBANG -->
+<div class="wrap">
+  <!-- ==================== 1. BERANDA / LOGIN ==================== -->
+  <section id="page-beranda" class="page active">
+    <div class="home-grid">
       <div class="card">
-        <div class="card-head">1. Apa Itu Firewall? (Analogi Satpam Gerbang Sekolah)</div>
+        <div class="card-head">🛡️ Selamat Datang di LabNet Shield</div>
         <div class="card-body">
-          <div class="illus-box">
-            <svg viewBox="0 0 560 220" xmlns="http://www.w3.org/2000/svg">
-              <rect width="560" height="220" rx="10" fill="#eef2ff"/>
-              <!-- Paket Masuk -->
-              <g transform="translate(18,28)">
-                <rect width="145" height="68" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
-                <text x="72" y="22" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#166534">📦 Paket PC Admin</text>
-                <text x="72" y="40" text-anchor="middle" font-size="10.5" fill="#1e293b">IP: 192.168.10.2</text>
-                <text x="72" y="56" text-anchor="middle" font-size="10" fill="#15803d">Port: 8291 (WinBox)</text>
-              </g>
-              <g transform="translate(18,122)">
-                <rect width="145" height="68" rx="9" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
-                <text x="72" y="22" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#991b1b">⚠️ Paket Siswa Iseng</text>
-                <text x="72" y="40" text-anchor="middle" font-size="10.5" fill="#1e293b">IP: 192.168.10.10</text>
-                <text x="72" y="56" text-anchor="middle" font-size="10" fill="#b91c1c">Port: 8291 (WinBox)</text>
-              </g>
-              <!-- Panah ke Satpam -->
-              <path d="M 166 62 L 222 86" stroke="#16a34a" stroke-width="3" fill="none"/>
-              <path d="M 166 156 L 222 132" stroke="#dc2626" stroke-width="3" stroke-dasharray="5 3" fill="none"/>
-              <!-- Pos Satpam Firewall -->
-              <g transform="translate(225,38)">
-                <rect width="122" height="144" rx="12" fill="#0f172a" stroke="#0d9488" stroke-width="2.5"/>
-                <text x="61" y="34" text-anchor="middle" font-size="26">👮‍♂️</text>
-                <text x="61" y="58" text-anchor="middle" font-size="12" font-weight="bold" fill="#5eead4">FIREWALL</text>
-                <text x="61" y="75" text-anchor="middle" font-size="10" fill="#cbd5e1">Cek KTP Paket:</text>
-                <text x="61" y="92" text-anchor="middle" font-size="9.5" fill="#93c5fd">• Dari IP mana?</text>
-                <text x="61" y="106" text-anchor="middle" font-size="9.5" fill="#93c5fd">• Mau ke mana?</text>
-                <text x="61" y="120" text-anchor="middle" font-size="9.5" fill="#93c5fd">• Pakai Port apa?</text>
-              </g>
-              <!-- Hasil -->
-              <path d="M 350 84 L 402 62" stroke="#16a34a" stroke-width="3"/>
-              <path d="M 350 134 L 402 156" stroke="#dc2626" stroke-width="3"/>
-              <g transform="translate(405,30)">
-                <rect width="136" height="62" rx="9" fill="#10b981"/>
-                <text x="68" y="27" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">✔ ACCEPT</text>
-                <text x="68" y="46" text-anchor="middle" font-size="10.5" fill="#ecfdf5">Silakan Masuk!</text>
-              </g>
-              <g transform="translate(405,124)">
-                <rect width="136" height="62" rx="9" fill="#ef4444"/>
-                <text x="68" y="27" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">✖ DROP</text>
-                <text x="68" y="46" text-anchor="middle" font-size="10.5" fill="#fef2f2">Ditolak / Dibuang!</text>
-              </g>
-            </svg>
-          </div>
-          <div class="easy-note">
-            <b>Intinya:</b> Firewall itu seperti <b>satpam gerbang</b>. Setiap data yang datang dicek IP dan Port-nya. Kalau sesuai izin → <b>ACCEPT</b> (boleh lewat), kalau melanggar → <b>DROP</b> (langsung dibuang!).
+          <img src="assets/mikrotik_lab.jpg" alt="Ilustrasi MikroTik Lab" class="hero-img">
+          <p style="color:var(--muted); line-height:1.5;">
+            Jadilah penjaga keamanan jaringan! Pelajari konsep umum firewall, selesaikan misi gelombang paket di semi-game MikroTik, kerjakan kuis, dan lihat skor belajarmu.
+          </p>
+          <div class="demo-box">
+            <b>🔑 Akun Demo Penguji / Guru / Admin:</b><br>
+            • <b>Guru</b> (Pantau Nilai Siswa): user <code>guru</code> | pass <code>guru123</code><br>
+            • <b>Admin</b> (Pantau Semua Akses &amp; User): user <code>admin</code> | pass <code>admin123</code><br>
+            • <b>Siswa:</b> Isi nama langsung atau pilih akun siswa dummy di kanan.
           </div>
         </div>
       </div>
 
-      <!-- ILUSTRASI 2: BEDA INPUT VS FORWARD -->
       <div class="card">
-        <div class="card-head">2. Jangan Tertukar! Beda Chain INPUT vs FORWARD</div>
+        <div class="card-head">🔐 Masuk ke Sistem</div>
         <div class="card-body">
-          <div class="illus-box">
-            <svg viewBox="0 0 560 220" xmlns="http://www.w3.org/2000/svg">
-              <rect width="560" height="220" rx="10" fill="#f0fdfa"/>
-              <!-- Jalur Atas: INPUT -->
-              <rect x="14" y="14" width="532" height="90" rx="8" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
-              <text x="26" y="34" font-size="11.5" font-weight="bold" fill="#5b21b6">A. Chain INPUT = Paket BERHENTI / MASUK ke Router</text>
-              <rect x="26" y="46" width="115" height="44" rx="7" fill="#fff" stroke="#7c3aed"/>
-              <text x="83" y="65" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1e293b">🖥️ PC Siswa</text>
-              <text x="83" y="81" text-anchor="middle" font-size="9.5" fill="#475569">Buka WinBox / Ping</text>
-              <path d="M 145 68 L 240 68" stroke="#7c3aed" stroke-width="3.5"/>
-              <polygon points="248,68 238,62 238,74" fill="#7c3aed"/>
-              <rect x="250" y="42" width="145" height="52" rx="8" fill="#4c1d95"/>
-              <text x="322" y="65" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#fff">🛡️ ROUTER MIKROTIK</text>
-              <text x="322" y="82" text-anchor="middle" font-size="9.5" fill="#ddd6fe">Tujuan Akhir = Router!</text>
-              <text x="470" y="64" text-anchor="middle" font-size="10" font-weight="bold" fill="#5b21b6">Contoh Pakai:</text>
-              <text x="470" y="80" text-anchor="middle" font-size="9.5" fill="#4c1d95">Proteksi WinBox, SSH, Ping</text>
-
-              <!-- Jalur Bawah: FORWARD -->
-              <rect x="14" y="114" width="532" height="92" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
-              <text x="26" y="134" font-size="11.5" font-weight="bold" fill="#1e40af">B. Chain FORWARD = Paket NUMPANG LEWAT Router menuju Internet</text>
-              <rect x="26" y="146" width="115" height="44" rx="7" fill="#fff" stroke="#2563eb"/>
-              <text x="83" y="165" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1e293b">🖥️ PC Siswa</text>
-              <text x="83" y="181" text-anchor="middle" font-size="9.5" fill="#475569">Buka Situs Web</text>
-              <path d="M 145 168 L 216 168" stroke="#2563eb" stroke-width="3.5"/>
-              <polygon points="224,168 214,162 214,174" fill="#2563eb"/>
-              <rect x="225" y="144" width="115" height="48" rx="8" fill="#1e3a8a"/>
-              <text x="282" y="166" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">🛡️ ROUTER</text>
-              <text x="282" y="182" text-anchor="middle" font-size="9.5" fill="#bfdbfe">Cuma Lewat!</text>
-              <path d="M 342 168 L 408 168" stroke="#2563eb" stroke-width="3.5"/>
-              <polygon points="416,168 406,162 406,174" fill="#2563eb"/>
-              <rect x="418" y="146" width="115" height="44" rx="7" fill="#fff" stroke="#2563eb"/>
-              <text x="475" y="165" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#1e293b">🌐 Internet / Web</text>
-              <text x="475" y="181" text-anchor="middle" font-size="9.5" fill="#1d4ed8">Tujuan = Situs Web</text>
-            </svg>
+          <div class="role-tabs">
+            <button class="role-tab active" onclick="switchRoleTab('siswa', this)">🎓 Siswa</button>
+            <button class="role-tab" onclick="switchRoleTab('guru', this)">👨‍🏫 Guru</button>
+            <button class="role-tab" onclick="switchRoleTab('admin', this)">⚙️ Admin</button>
           </div>
-          <div class="easy-note teal">
-            <b>Rumus Anti-Bingung:</b> Mau amankan <b>WinBox/SSH/Ping ke Router</b>? Pilih <code>input</code>. Mau blokir <b>situs web/game siswa</b>? Pilih <code>forward</code>!
+
+          <!-- FORM SISWA -->
+          <div id="login-siswa">
+            <div class="field">
+              <label>Pilih Akun Dummy Siswa (Opsional) atau Ketik Baru di Bawah</label>
+              <select id="dummySelect" onchange="pickDummyStudent(this.value)">
+                <option value="">-- Siswa Baru (Ketik Nama Sendiri) --</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Nama Lengkap Siswa</label>
+              <input type="text" id="inNama" placeholder="Contoh: Tedy Darmawan">
+            </div>
+            <div class="field">
+              <label>Kelas</label>
+              <input type="text" id="inKelas" placeholder="Contoh: XI TKJ 1">
+            </div>
+
+            <label style="display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">Pilih Jalur Tantangan:</label>
+            <div class="lvl-card selected" data-lvl="Pemula" onclick="pickLevel('Pemula', this)">
+              <div><b>🟡 Pemula</b><div style="font-size:12px;color:var(--muted);">3 Nyawa ❤️ + Fitur Petunjuk Umum + 3 Misi</div></div>
+              <span class="badge" style="background:#fef3c7;color:#92400e;">Pemula</span>
+            </div>
+            <div class="lvl-card" data-lvl="Reguler" onclick="pickLevel('Reguler', this)">
+              <div><b>🔵 Reguler</b><div style="font-size:12px;color:var(--muted);">3 Nyawa ❤️ + Tanpa Petunjuk + 3 Misi</div></div>
+              <span class="badge b-fw">Reguler</span>
+            </div>
+            <div class="lvl-card" data-lvl="Pengayaan" onclick="pickLevel('Pengayaan', this)">
+              <div><b>🟢 Pengayaan</b><div style="font-size:12px;color:var(--muted);">2 Nyawa ❤️ + Ekstra Misi Telnet (4 Misi)</div></div>
+              <span class="badge b-acc">Pengayaan</span>
+            </div>
+
+            <button class="btn btn-teal" style="width:100%; padding:11px; font-size:14.5px; margin-top:6px;" onclick="loginSiswa()">
+              Masuk &amp; Mulai Belajar →
+            </button>
           </div>
-        </div>
-      </div>
 
-      <!-- ILUSTRASI 3: KENAPA URUTAN BARIS (RULE ORDER) PENTING -->
-      <div class="card">
-        <div class="card-head">3. Urutan Baris (Rule Order): Dibaca dari Atas ke Bawah!</div>
-        <div class="card-body">
-          <div class="illus-box">
-            <svg viewBox="0 0 560 220" xmlns="http://www.w3.org/2000/svg">
-              <rect width="560" height="220" rx="10" fill="#fffbeb"/>
-              <!-- Sisi Kiri: SALAH -->
-              <rect x="14" y="14" width="256" height="192" rx="9" fill="#fee2e2" stroke="#ef4444" stroke-width="1.8"/>
-              <text x="142" y="36" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">✖ URUTAN SALAH (Admin Terkunci!)</text>
-              <rect x="28" y="50" width="228" height="42" rx="6" fill="#ef4444"/>
-              <text x="142" y="68" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#fff">Baris 0: DROP Semua WinBox LAN</text>
-              <text x="142" y="83" text-anchor="middle" font-size="9.5" fill="#fef2f2">Admin langsung kena cegat di sini!</text>
-              <text x="142" y="110" text-anchor="middle" font-size="14" fill="#b91c1c">⬇ (Tidak pernah dibaca!)</text>
-              <rect x="28" y="122" width="228" height="40" rx="6" fill="#94a3b8"/>
-              <text x="142" y="145" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#fff">Baris 1: ACCEPT Admin_PC</text>
-              <text x="142" y="188" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#991b1b">Hasil: PC Admin ikut LOCKED OUT!</text>
-
-              <!-- Sisi Kanan: BENAR -->
-              <rect x="290" y="14" width="256" height="192" rx="9" fill="#dcfce7" stroke="#10b981" stroke-width="1.8"/>
-              <text x="418" y="36" text-anchor="middle" font-size="12" font-weight="bold" fill="#065f46">✔ URUTAN BENAR (Aman!)</text>
-              <rect x="304" y="50" width="228" height="42" rx="6" fill="#10b981"/>
-              <text x="418" y="68" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#fff">Baris 0: ACCEPT Admin_PC</text>
-              <text x="418" y="83" text-anchor="middle" font-size="9.5" fill="#ecfdf5">Admin langsung lolos masuk WinBox!</text>
-              <text x="418" y="110" text-anchor="middle" font-size="13" fill="#047857">⬇ (Baru cek siswa lain)</text>
-              <rect x="304" y="122" width="228" height="40" rx="6" fill="#dc2626"/>
-              <text x="418" y="145" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#fff">Baris 1: DROP WinBox LAN Lainnya</text>
-              <text x="418" y="188" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#065f46">Hasil: Admin masuk, Siswa ditolak!</text>
-            </svg>
+          <!-- FORM GURU -->
+          <div id="login-guru" style="display:none;">
+            <div class="field">
+              <label>Username Guru</label>
+              <input type="text" id="gUser" placeholder="guru">
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input type="password" id="gPass" placeholder="guru123">
+            </div>
+            <button class="btn btn-primary" style="width:100%; padding:11px;" onclick="loginStaff('guru')">Masuk Dashboard Guru →</button>
           </div>
-          <div class="easy-note amber">
-            <b>Aturan Emas:</b> Router berhenti membaca di baris pertama yang cocok (*First Match*). Jadi aturan <b>ACCEPT khusus Admin wajib ditaruh PALING ATAS</b> sebelum aturan DROP! Aktifkan juga tombol <b>Safe Mode</b> biar aman.
-          </div>
-        </div>
-      </div>
 
-      <!-- ILUSTRASI 4: PETA KABEL & IP MIKROTIK FISIK -->
-      <div class="card">
-        <div class="card-head">4. Peta Colokan Kabel &amp; IP MikroTik di Lab TKJ</div>
-        <div class="card-body">
-          <div class="illus-box">
-            <svg viewBox="0 0 560 220" xmlns="http://www.w3.org/2000/svg">
-              <rect width="560" height="220" rx="10" fill="#0f172a"/>
-              <!-- RouterBoard Hardware -->
-              <rect x="170" y="24" width="220" height="86" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-              <text x="280" y="45" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">MikroTik RouterBoard (192.168.10.1)</text>
-              <!-- 4 Port RJ45 -->
-              <rect x="195" y="60" width="42" height="32" rx="4" fill="#0284c7" stroke="#bae6fd"/>
-              <text x="216" y="80" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">ETH1</text>
-              <rect x="252" y="60" width="42" height="32" rx="4" fill="#ca8a04" stroke="#fef08a"/>
-              <text x="273" y="80" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#fff">ETH2</text>
-              <rect x="309" y="60" width="42" height="32" rx="4" fill="#334155" stroke="#64748b"/>
-              <text x="330" y="80" text-anchor="middle" font-size="9.5" fill="#94a3b8">ETH3</text>
-
-              <!-- Kabel Warna -->
-              <path d="M 216 92 L 216 128 L 88 128 L 88 148" stroke="#38bdf8" stroke-width="4" fill="none"/>
-              <path d="M 273 92 L 273 148" stroke="#facc15" stroke-width="4" fill="none"/>
-              <path d="M 273 125 L 465 125 L 465 148" stroke="#34d399" stroke-width="4" fill="none"/>
-
-              <!-- 3 Kotak Bawah -->
-              <rect x="18" y="148" width="144" height="56" rx="8" fill="#1e3a5f" stroke="#38bdf8"/>
-              <text x="90" y="170" text-anchor="middle" font-size="11" font-weight="bold" fill="#7dd3fc">🌐 Kabel Biru (WAN)</text>
-              <text x="90" y="188" text-anchor="middle" font-size="9.5" fill="#e2e8f0">ether1-WAN → Internet</text>
-
-              <rect x="198" y="148" width="154" height="56" rx="8" fill="#422006" stroke="#facc15"/>
-              <text x="275" y="170" text-anchor="middle" font-size="11" font-weight="bold" fill="#fef08a">💻 PC Admin (Kuning)</text>
-              <text x="275" y="188" text-anchor="middle" font-size="9.5" fill="#fef9c3">IP: 192.168.10.2 (ether2)</text>
-
-              <rect x="386" y="148" width="156" height="56" rx="8" fill="#064e3b" stroke="#34d399"/>
-              <text x="464" y="170" text-anchor="middle" font-size="11" font-weight="bold" fill="#6ee7b7">🖥️ PC Klien (Hijau)</text>
-              <text x="464" y="188" text-anchor="middle" font-size="9.5" fill="#d1fae5">IP: 192.168.10.10 (ether2)</text>
-            </svg>
-          </div>
-          <div class="easy-note">
-            <b>Cek Fisik Sebelum Praktik:</b> Pastikan kabel internet masuk ke <b>ether1-WAN</b>, sedangkan PC Admin &amp; PC Siswa terhubung ke <b>ether2-LAN</b> (satu subnet <code>192.168.10.0/24</code>).
+          <!-- FORM ADMIN -->
+          <div id="login-admin" style="display:none;">
+            <div class="field">
+              <label>Username Admin</label>
+              <input type="text" id="aUser" placeholder="admin">
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input type="password" id="aPass" placeholder="admin123">
+            </div>
+            <button class="btn btn-primary" style="width:100%; padding:11px; background:var(--navy); border-color:var(--navy);" onclick="loginStaff('admin')">Masuk Dashboard Admin →</button>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== TAB 2: LAB SIMULASI ==================== -->
-  <section id="tab-simulasi" class="tab-page">
-    <div class="sim-topbar">
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span style="font-weight:800; font-size:12px; color:var(--muted);">Level Belajar:</span>
-        <div class="seg-group">
-          <button class="seg-btn" data-mode="A" onclick="setMode('A')">Jalur A (Pemula + Hint)</button>
-          <button class="seg-btn active" data-mode="B" onclick="setMode('B')">Jalur B (Reguler)</button>
-          <button class="seg-btn" data-mode="C" onclick="setMode('C')">Jalur C (Pengayaan)</button>
-        </div>
+  <!-- ==================== 2. MATERI UMUM (TANPA JAWABAN) ==================== -->
+  <section id="page-materi" class="page">
+    <div class="concept-grid">
+      <div class="img-card">
+        <div class="img-card-head">1. Pengertian &amp; Fungsi Firewall</div>
+        <div class="img-frame"><img src="assets/analogi_firewall.svg" alt="Konsep Umum Firewall"></div>
+        <div class="img-cap">Firewall menyaring lalu lintas jaringan: paket sesuai aturan diberi <b>ACCEPT</b>, yang melanggar diberi <b>DROP</b>.</div>
       </div>
-      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <select id="presetSelect" style="width:auto;" onchange="loadPreset(this.value)">
-          <option value="">-- Pilih Contoh / Kasus Bug --</option>
-          <option value="empty">Kosong (Susun Sendiri)</option>
-          <option value="bug_order">Kasus Bug 1: Admin Terkunci (Urutan Salah)</option>
-          <option value="bug_chain">Kasus Bug 2: Blokir Web Salah Chain</option>
-          <option value="bug_over">Kasus Bug 3: Semua Internet Mati (Over-Block)</option>
-          <option value="sol_b">Kunci Jawaban Benar (Jalur B)</option>
-          <option value="sol_c">Kunci Jawaban Benar (Jalur C)</option>
-        </select>
-        <button id="safeModeBtn" class="btn btn-safe on" onclick="toggleSafeMode()">🔒 Safe Mode: ON</button>
-        <button class="btn" onclick="resetCounters()">↺ Nolkan Counter</button>
+      <div class="img-card">
+        <div class="img-card-head">2. Konsep Jalur Paket (Chain)</div>
+        <div class="img-frame"><img src="assets/input_vs_forward.svg" alt="Chain Input vs Forward"></div>
+        <div class="img-cap"><b>INPUT</b> untuk trafik menuju Router, <b>FORWARD</b> untuk trafik yang melewati Router, <b>OUTPUT</b> untuk keluar dari Router.</div>
+      </div>
+      <div class="img-card">
+        <div class="img-card-head">3. Prinsip Urutan Evaluasi (First-Match)</div>
+        <div class="img-frame"><img src="assets/rule_order.svg" alt="Prinsip Urutan"></div>
+        <div class="img-cap">Router memeriksa daftar aturan dari baris paling atas ke bawah dan berhenti pada kecocokan pertama.</div>
+      </div>
+      <div class="img-card">
+        <div class="img-card-head">4. Arsitektur Jaringan Lab</div>
+        <div class="img-frame"><img src="assets/mikrotik_lab.jpg" alt="Topologi Lab"></div>
+        <div class="img-cap">Setiap perangkat memiliki alamat IP dan layanan port tersendiri sebelum terhubung melalui Router.</div>
       </div>
     </div>
 
-    <!-- Misi Praktik -->
-    <div class="mission-strip">
-      <div class="mission-chip" id="m1"><span class="m-num">1</span><span>Izinkan <b>Admin_PC</b> buka WinBox (Uji 3 ✔)</span></div>
-      <div class="mission-chip" id="m2"><span class="m-num">2</span><span>Blokir <b>Klien</b> buka WinBox/SSH (Uji 2 ✔)</span></div>
-      <div class="mission-chip" id="m3"><span class="m-num">3</span><span>Blokir <b>Ping</b> Klien ke Router + Log (Uji 1 &amp; 6 ✔)</span></div>
-      <div class="mission-chip" id="m4"><span class="m-num">4</span><span>Blokir <b>Situs Terlarang</b>, LMS aman (Uji 4 &amp; 5 ✔)</span></div>
+    <div class="port-strip">
+      <b>Referensi Umum Protokol &amp; Port:</b>
+      <span class="port-pill">ICMP = Uji Koneksi (Ping)</span>
+      <span class="port-pill">TCP 8291 = WinBox</span>
+      <span class="port-pill">TCP 22 = SSH</span>
+      <span class="port-pill">TCP 23 = Telnet</span>
+      <span class="port-pill">TCP 80 / 443 = Web (HTTP/HTTPS)</span>
     </div>
+
+    <div class="nav-footer">
+      <button class="btn" onclick="goStep('beranda')">← Beranda</button>
+      <button class="btn btn-teal" style="padding:11px 22px; font-size:14.5px;" onclick="enterPractice()">Mulai Semi-Game Praktik →</button>
+    </div>
+  </section>
+
+  <!-- ==================== 3. SEMI-GAME PRAKTIK (KOSONG DI AWAL) ==================== -->
+  <section id="page-praktik" class="page">
+    <div class="hud">
+      <div class="hud-stats">
+        <span class="hud-pill" id="hudHearts">❤️❤️❤️ Nyawa: 3/3</span>
+        <span class="hud-pill xp-val" id="hudXp">⭐ XP: 0</span>
+        <span class="hud-pill wave-val" id="hudClear">🎯 Misi Selesai: 0/3</span>
+        <span class="hud-pill" id="hudLevel">Jalur: Pemula</span>
+      </div>
+      <div style="display:flex; gap:7px; flex-wrap:wrap;">
+        <button id="hintBtn" class="btn btn-amber" onclick="showHint()">💡 Petunjuk Umum</button>
+        <button class="btn" onclick="clearRules()">🧹 Kosongkan Rule</button>
+      </div>
+    </div>
+
+    <div id="hintDrawer" class="hint-drawer"></div>
 
     <div class="sim-grid">
-      <!-- KIRI: RULE BUILDER -->
+      <!-- KIRI: BENGKEL ATURAN (KOSONG DULU) -->
       <div class="card">
         <div class="card-head">
-          <span>⚙️ Langkah 1: Susun Aturan Firewall</span>
-          <button class="btn btn-danger" style="padding:4px 8px; font-size:11px;" onclick="clearRules()">Hapus Semua</button>
+          <span>⚙️ Susun Aturan Firewall (Mulai dari Kosong)</span>
+          <span id="ruleCount" style="font-size:12px; color:var(--muted);">0 aturan</span>
         </div>
         <div class="card-body">
-          <div id="hintBox" class="hint-banner"></div>
-
-          <div class="quick-templates" id="quickTemplates">
-            <div class="quick-templates-title">⚡ Isi Cepat Form (Klik untuk Mempermudah Pemula):</div>
-            <div class="quick-btns">
-              <button class="q-btn" onclick="fillQuick('allow_admin')">+ Izinkan Admin WinBox</button>
-              <button class="q-btn" onclick="fillQuick('drop_winbox')">+ Blokir WinBox Siswa</button>
-              <button class="q-btn" onclick="fillQuick('drop_ping')">+ Blokir Ping Router</button>
-              <button class="q-btn" onclick="fillQuick('drop_web')">+ Blokir Situs Terlarang</button>
-            </div>
-          </div>
-
-          <div class="rule-form">
-            <div class="field">
-              <label>Jalur Paket (Chain)</label>
+          <div class="mini-form">
+            <div>
+              <label>Chain</label>
               <select id="fChain">
-                <option value="input">input (menuju Router)</option>
-                <option value="forward">forward (melewati Router)</option>
-                <option value="output">output (keluar Router)</option>
+                <option value="input">input</option>
+                <option value="forward">forward</option>
+                <option value="output">output</option>
               </select>
             </div>
-            <div class="field">
-              <label>Dari Siapa? (Src. Address)</label>
+            <div>
+              <label>Src. Address (Sumber)</label>
               <select id="fSrc">
-                <option value="any">Semua (Any)</option>
-                <option value="Admin_PC">PC Admin (192.168.10.2)</option>
+                <option value="Admin">PC Admin (192.168.10.2)</option>
+                <option value="Siswa">PC Siswa (192.168.10.10)</option>
                 <option value="LAN">Semua LAN (192.168.10.0/24)</option>
-                <option value="Klien">PC Klien (192.168.10.10)</option>
               </select>
             </div>
-            <div class="field">
-              <label>Mau ke Mana? (Dst. Address)</label>
-              <select id="fDst">
-                <option value="any">Semua (Any)</option>
-                <option value="Router">Ke Router (192.168.10.1)</option>
-                <option value="Situs_Terlarang">Situs Terlarang</option>
-                <option value="Portal_LMS">Portal LMS Sekolah</option>
+            <div>
+              <label>Layanan / Tujuan</label>
+              <select id="fTarget">
+                <option value="winbox">WinBox (TCP 8291)</option>
+                <option value="ping">Ping (ICMP)</option>
+                <option value="badweb">Situs Terlarang</option>
+                <option value="lms">Portal LMS</option>
+                <option value="allweb">Semua Web (80,443)</option>
+                <option value="telnet" id="optTelnet" style="display:none;">Telnet (TCP 23)</option>
               </select>
             </div>
-            <div class="field">
-              <label>Lewat Kabel Mana? (In. Interface)</label>
-              <select id="fInIf">
-                <option value="any">Semua Port (Any)</option>
-                <option value="ether2-LAN">ether2-LAN (Dari Lab)</option>
-                <option value="ether1-WAN">ether1-WAN (Dari Internet)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Layanan / Port (Protocol)</label>
-              <select id="fProto">
-                <option value="any">Semua Layanan (Any)</option>
-                <option value="icmp">Ping (ICMP)</option>
-                <option value="tcp:8291,22">WinBox &amp; SSH (TCP 8291,22)</option>
-                <option value="tcp:8291">WinBox saja (TCP 8291)</option>
-                <option value="tcp:22">SSH saja (TCP 22)</option>
-                <option value="tcp:23">Telnet (TCP 23)</option>
-                <option value="tcp:80,443">Web HTTP/HTTPS (TCP 80,443)</option>
-                <option value="tcp:psd" class="opt-c">Port Scan / PSD [Jalur C]</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>Keputusan (Action)</label>
+            <div>
+              <label>Action</label>
               <select id="fAction">
-                <option value="accept">accept (Izinkan)</option>
-                <option value="drop">drop (Blokir Diam)</option>
-                <option value="reject">reject (Tolak + Pesan)</option>
+                <option value="accept">accept</option>
+                <option value="drop">drop</option>
               </select>
             </div>
-            <div class="field" id="connStateWrap" style="display:none;">
-              <label>Connection State (Jalur C)</label>
-              <select id="fConn">
-                <option value="any">Any</option>
-                <option value="established,related">established,related</option>
-                <option value="invalid">invalid</option>
-                <option value="new">new</option>
-              </select>
-            </div>
-            <div class="field span-2" id="commentWrap">
-              <label>Catatan Aturan (Comment)</label>
-              <input type="text" id="fComment" placeholder="misal: Izinkan Admin WinBox">
-            </div>
-            <div class="form-footer">
-              <label style="display:flex; align-items:center; gap:5px; font-size:12px; cursor:pointer;">
-                <input type="checkbox" id="fLog"> Catat ke Log (<code>log=yes</code>)
-              </label>
-              <div style="display:flex; gap:6px;">
-                <button id="cancelEditBtn" class="btn" style="display:none;" onclick="cancelEdit()">Batal</button>
-                <button id="addRuleBtn" class="btn btn-primary" onclick="saveRule()">+ Pasang Rule</button>
-              </div>
+            <div style="grid-column: span 2;">
+              <button class="btn btn-primary" style="width:100%;" onclick="addRule()">+ Pasang Rule</button>
             </div>
           </div>
 
-          <div class="table-wrap">
+          <div id="ruleList" class="rule-list"></div>
+        </div>
+      </div>
+
+      <!-- KANAN: ARENA MISI GELOMBANG PAKET -->
+      <div class="card">
+        <div class="card-head">
+          <span>🌐 Arena Pertahanan Jaringan</span>
+          <button class="btn btn-green" style="padding:5px 12px;" onclick="runAllWaves()">⚡ Jalankan Semua Misi</button>
+        </div>
+        <div class="card-body">
+          <div class="stage" id="arenaStage">
+            <div id="pkt" class="pkt">PKT</div>
+            <svg viewBox="0 0 600 235" xmlns="http://www.w3.org/2000/svg">
+              <path d="M 122 65 C 180 65, 185 118, 235 118" stroke="#facc15" stroke-width="4" fill="none"/>
+              <path d="M 122 172 C 180 172, 185 134, 235 134" stroke="#34d399" stroke-width="4" fill="none"/>
+              <path d="M 365 118 C 415 118, 420 65, 476 65" stroke="#38bdf8" stroke-width="4" fill="none"/>
+              <path d="M 365 134 C 415 134, 420 172, 476 172" stroke="#f87171" stroke-width="3.5" stroke-dasharray="6 4" fill="none"/>
+
+              <g transform="translate(16,30)">
+                <rect width="108" height="68" rx="10" fill="#1e293b" stroke="#facc15" stroke-width="2"/>
+                <text x="54" y="27" text-anchor="middle" font-size="18">💻</text>
+                <text x="54" y="47" text-anchor="middle" fill="#fef08a" font-size="11.5" font-weight="bold">PC Admin</text>
+                <text x="54" y="60" text-anchor="middle" fill="#cbd5e1" font-size="9.5">192.168.10.2</text>
+              </g>
+              <g transform="translate(16,138)">
+                <rect width="108" height="68" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
+                <text x="54" y="27" text-anchor="middle" font-size="18">🖥️</text>
+                <text x="54" y="47" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="bold">PC Siswa</text>
+                <text x="54" y="60" text-anchor="middle" fill="#cbd5e1" font-size="9.5">192.168.10.10</text>
+              </g>
+              <g transform="translate(232,74)">
+                <rect width="136" height="86" rx="12" fill="#13263e" stroke="#14b8a6" stroke-width="3"/>
+                <text x="68" y="32" text-anchor="middle" font-size="21">🛡️</text>
+                <text x="68" y="54" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">MikroTik</text>
+                <text id="rChain" x="68" y="71" text-anchor="middle" fill="#5eead4" font-size="10" font-weight="bold">KOSONG</text>
+              </g>
+              <g transform="translate(476,30)">
+                <rect width="108" height="68" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                <text x="54" y="27" text-anchor="middle" font-size="18">🎓</text>
+                <text x="54" y="47" text-anchor="middle" fill="#93c5fd" font-size="11.5" font-weight="bold">Portal LMS</text>
+                <text x="54" y="60" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Akses Belajar</text>
+              </g>
+              <g transform="translate(476,138)">
+                <rect width="108" height="68" rx="10" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+                <text x="54" y="27" text-anchor="middle" font-size="18">⛔</text>
+                <text x="54" y="47" text-anchor="middle" fill="#fca5a5" font-size="11.5" font-weight="bold">Situs Terlarang</text>
+                <text x="54" y="60" text-anchor="middle" fill="#cbd5e1" font-size="9.5">Target Blokir</text>
+              </g>
+            </svg>
+          </div>
+
+          <div id="gameFeedback" class="feedback-line">
+            Susun aturan di kiri lalu klik <b>▶ Uji Misi</b> pada setiap gelombang di bawah!
+          </div>
+
+          <div class="mission-box">
+            <b style="font-size:13px; color:#1e3a8a;">🎯 Daftar Misi Pertahanan Jaringan:</b>
+            <div id="waveList" class="mission-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn" onclick="goStep('materi')">← Kembali ke Materi</button>
+      <button class="btn btn-teal" style="padding:11px 22px; font-size:14.5px;" onclick="enterQuiz()">Selesai Praktik, Lanjut Kuis →</button>
+    </div>
+  </section>
+
+  <!-- ==================== 4. KUIS ==================== -->
+  <section id="page-kuis" class="page">
+    <div class="center-wrap">
+      <div class="card">
+        <div class="card-head">📝 Kuis Evaluasi Akhir (5 Soal)</div>
+        <div class="card-body">
+          <div class="q-card">
+            <h4>1. Lalu lintas paket dari PC yang bertujuan langsung masuk ke layanan manajemen Router (seperti WinBox) diproses pada chain ....</h4>
+            <label class="q-opt"><input type="radio" name="q1" value="a"> a. forward</label>
+            <label class="q-opt"><input type="radio" name="q1" value="b"> b. input</label>
+            <label class="q-opt"><input type="radio" name="q1" value="c"> c. output</label>
+          </div>
+          <div class="q-card">
+            <h4>2. Berdasarkan prinsip First-Match pada MikroTik, aturan khusus (pengecualian) sebaiknya ditempatkan pada posisi ....</h4>
+            <label class="q-opt"><input type="radio" name="q2" value="a"> a. Di atas aturan umum</label>
+            <label class="q-opt"><input type="radio" name="q2" value="b"> b. Di bawah aturan umum</label>
+            <label class="q-opt"><input type="radio" name="q2" value="c"> c. Di urutan paling akhir</label>
+          </div>
+          <div class="q-card">
+            <h4>3. Paket web dari PC klien yang melintasi Router menuju server di internet melewati chain ....</h4>
+            <label class="q-opt"><input type="radio" name="q3" value="a"> a. input</label>
+            <label class="q-opt"><input type="radio" name="q3" value="b"> b. forward</label>
+            <label class="q-opt"><input type="radio" name="q3" value="c"> c. output</label>
+          </div>
+          <div class="q-card">
+            <h4>4. Jika seorang administrator memblokir TCP port 80 dan 443 di chain forward tanpa menentukan alamat tujuan spesifik, dampak yang terjadi adalah ....</h4>
+            <label class="q-opt"><input type="radio" name="q4" value="a"> a. Hanya satu situs yang terblokir</label>
+            <label class="q-opt"><input type="radio" name="q4" value="b"> b. Seluruh layanan web HTTP/HTTPS terblokir</label>
+            <label class="q-opt"><input type="radio" name="q4" value="c"> c. Router langsung ter-reset</label>
+          </div>
+          <div class="q-card">
+            <h4>5. Tindakan (Action) firewall yang membuang paket data secara diam-diam tanpa mengirim pesan balasan ke pengirim adalah ....</h4>
+            <label class="q-opt"><input type="radio" name="q5" value="a"> a. drop</label>
+            <label class="q-opt"><input type="radio" name="q5" value="b"> b. accept</label>
+            <label class="q-opt"><input type="radio" name="q5" value="c"> c. passthrough</label>
+          </div>
+
+          <div class="nav-footer">
+            <button class="btn" onclick="goStep('praktik')">← Kembali ke Praktik</button>
+            <button class="btn btn-green" style="padding:11px 22px; font-size:14.5px;" onclick="submitQuiz()">Kirim Jawaban &amp; Lihat Hasil →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. HASIL BELAJAR ==================== -->
+  <section id="page-hasil" class="page">
+    <div class="center-wrap">
+      <div class="card">
+        <div class="card-head">
+          <span>🏆 Rapor Hasil Belajar Siswa</span>
+          <span id="outPredikat" class="badge b-acc" style="font-size:12px; padding:5px 10px;">-</span>
+        </div>
+        <div class="card-body">
+          <div style="margin-bottom:13px;">
+            <b>Nama:</b> <span id="outNama">-</span> &nbsp;|&nbsp;
+            <b>Kelas:</b> <span id="outKelas">-</span> &nbsp;|&nbsp;
+            <b>Jalur:</b> <span id="outJalur">-</span> &nbsp;|&nbsp;
+            <b>XP Game:</b> <span id="outXp" style="color:var(--amber);font-weight:800;">0</span>
+          </div>
+
+          <div class="score-cards">
+            <div class="s-box">
+              <div style="font-size:12px;color:var(--muted);">Skor Semi-Game Praktik</div>
+              <div class="s-num" id="outPrak">0</div>
+              <div style="font-size:12px;color:var(--muted);" id="outPrakSub">0 / 3 misi lulus</div>
+            </div>
+            <div class="s-box">
+              <div style="font-size:12px;color:var(--muted);">Skor Kuis (5 Soal)</div>
+              <div class="s-num" id="outKuis">0</div>
+              <div style="font-size:12px;color:var(--muted);" id="outKuisSub">0 / 5 benar</div>
+            </div>
+            <div class="s-box" style="background:#f0fdfa; border-color:#5eead4;">
+              <div style="font-size:12px;color:var(--muted);">Nilai Akhir (50% + 50%)</div>
+              <div class="s-num" style="color:var(--teal);" id="outAkhir">0</div>
+              <div style="font-size:12px;color:var(--muted);">Batas Tuntas: 75</div>
+            </div>
+          </div>
+
+          <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:11px; padding:12px 15px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+            <div>
+              <b style="color:#166534;">📊 Data Otomatis Tersimpan di Database Lokal!</b>
+              <div id="sheetStatus" style="font-size:12px; color:#15803d;">Bisa juga dikirim langsung ke Google Spreadsheet guru.</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-green" onclick="sendToSheet()">📤 Kirim ke Google Sheet</button>
+              <button class="btn" onclick="downloadCsv()">💾 Unduh CSV</button>
+            </div>
+          </div>
+
+          <div class="nav-footer">
+            <button class="btn" onclick="goStep('kuis')">← Kembali ke Kuis</button>
+            <button class="btn btn-teal" onclick="logout()">🔄 Selesai / Ganti Akun</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. DASHBOARD GURU (PANTAU SISWA) ==================== -->
+  <section id="page-guru" class="page">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-head">
+        <span>👨‍🏫 Dashboard Guru — Pemantauan Hasil Belajar Siswa</span>
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button class="btn btn-green" onclick="exportAllCsv()">💾 Ekspor Rekap CSV</button>
+          <button class="btn" onclick="toggleSheetSetup()">🔗 Pengaturan Google Sheet</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="sheetSetupBox" style="display:none; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px;">
+          <b>🔗 URL Google Apps Script Web App:</b>
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            <input type="text" id="guruSheetUrl" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1; padding:7px 10px; border:1px solid var(--border); border-radius:7px;">
+            <button class="btn btn-primary" onclick="saveSheetUrl()">Simpan</button>
+          </div>
+          <div class="code-snippet" id="gasCode">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["Waktu", "Nama", "Kelas", "Jalur", "Skor Praktik", "Skor Kuis", "Nilai Akhir", "Predikat", "Aturan"]);
+  }
+  var d = JSON.parse(e.postData.contents);
+  sheet.appendRow([new Date(), d.nama, d.kelas, d.jalur, d.skorPraktik, d.skorKuis, d.nilaiAkhir, d.predikat, d.rules]);
+  return ContentService.createTextOutput("OK").setMimeType(ContentService.MimeType.TEXT);
+}</div>
+          <button class="btn" onclick="copyGas()">📋 Salin Kode Apps Script</button>
+        </div>
+
+        <div class="stats-row" id="guruStats"></div>
+
+        <div style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap; align-items:center;">
+          <b>Filter:</b>
+          <select id="filterKelas" style="padding:6px 9px; border-radius:7px; border:1px solid var(--border);" onchange="renderGuruTable()">
+            <option value="all">Semua Kelas</option>
+            <option value="XI TKJ 1">XI TKJ 1</option>
+            <option value="XI TKJ 2">XI TKJ 2</option>
+          </select>
+          <select id="filterJalur" style="padding:6px 9px; border-radius:7px; border:1px solid var(--border);" onchange="renderGuruTable()">
+            <option value="all">Semua Jalur</option>
+            <option value="Pemula">Pemula</option>
+            <option value="Reguler">Reguler</option>
+            <option value="Pengayaan">Pengayaan</option>
+          </select>
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th><th>Nama Siswa</th><th>Kelas</th><th>Jalur</th>
+                <th>Praktik</th><th>Kuis</th><th>Nilai Akhir</th><th>Status</th><th>Update Terakhir</th>
+              </tr>
+            </thead>
+            <tbody id="guruTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. DASHBOARD ADMIN (SEMUA AKSES & USER) ==================== -->
+  <section id="page-admin" class="page">
+    <div class="stats-row" id="adminStats"></div>
+
+    <div style="display:grid; grid-template-columns: 1.25fr 0.9fr; gap:14px;">
+      <div class="card">
+        <div class="card-head">
+          <span>📜 Log Keseluruhan Akses Sistem (Audit Trail)</span>
+          <button class="btn btn-danger" style="padding:4px 9px; font-size:11px;" onclick="resetDatabase()">↺ Reset Data Dummy</button>
+        </div>
+        <div class="card-body">
+          <div class="tbl-wrap">
             <table>
-              <thead>
-                <tr><th>#</th><th>Chain</th><th>Syarat</th><th>Action</th><th>Pkts</th><th>Atur</th></tr>
-              </thead>
-              <tbody id="rulesTbody"></tbody>
+              <thead><tr><th>Waktu</th><th>Pengguna</th><th>Role</th><th>Aktivitas</th><th>Detail</th></tr></thead>
+              <tbody id="adminLogsBody"></tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <!-- TENGAH: TOPOLOGI VISUAL HARDWARE -->
       <div class="card">
-        <div class="card-head">
-          <span>🌐 Langkah 2: Lihat Jalannya Paket di Lab</span>
-          <span id="chainIndicator" class="badge b-input">Siap Menguji</span>
-        </div>
+        <div class="card-head">👥 Kelola Akun Pengguna</div>
         <div class="card-body">
-          <div class="topo-stage">
-            <div id="pktDot" class="pkt-dot">PKT</div>
-            <svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="rbGrad" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stop-color="#0284c7"/>
-                  <stop offset="100%" stop-color="#14b8a6"/>
-                </linearGradient>
-              </defs>
-              <!-- Grid background -->
-              <path d="M 0 85 H 640 M 0 170 H 640 M 0 255 H 640 M 160 0 V 340 M 320 0 V 340 M 480 0 V 340" stroke="#1e293b" stroke-width="1"/>
-
-              <!-- Kabel UTP Berwarna -->
-              <path d="M 135 90 C 195 90, 200 155, 250 155" stroke="#facc15" stroke-width="4" fill="none"/>
-              <path d="M 135 245 C 195 245, 200 185, 250 185" stroke="#34d399" stroke-width="4" fill="none"/>
-              <path d="M 390 155 C 440 155, 445 90, 502 90" stroke="#38bdf8" stroke-width="4" fill="none"/>
-              <path d="M 390 185 C 440 185, 445 245, 502 245" stroke="#f87171" stroke-width="3.5" stroke-dasharray="6 4" fill="none"/>
-
-              <!-- Label Port -->
-              <rect x="176" y="158" width="68" height="19" rx="4" fill="#0f172a" stroke="#facc15"/>
-              <text x="210" y="171" fill="#fef08a" font-size="9.5" font-weight="bold" text-anchor="middle">ether2-LAN</text>
-              <rect x="396" y="158" width="68" height="19" rx="4" fill="#0f172a" stroke="#38bdf8"/>
-              <text x="430" y="171" fill="#7dd3fc" font-size="9.5" font-weight="bold" text-anchor="middle">ether1-WAN</text>
-
-              <!-- PC Admin Hardware Illustration -->
-              <g transform="translate(20,42)">
-                <rect width="118" height="92" rx="10" fill="#1e293b" stroke="#facc15" stroke-width="2"/>
-                <!-- Monitor icon -->
-                <rect x="35" y="12" width="48" height="30" rx="3" fill="#0f172a" stroke="#fde047" stroke-width="1.5"/>
-                <rect x="52" y="42" width="14" height="6" fill="#fde047"/>
-                <rect x="44" y="48" width="30" height="3" rx="1.5" fill="#fde047"/>
-                <text x="59" y="67" fill="#fef08a" font-size="11.5" font-weight="bold" text-anchor="middle">PC Admin</text>
-                <text x="59" y="82" fill="#e2e8f0" font-size="10" text-anchor="middle" font-family="Consolas">192.168.10.2</text>
-              </g>
-
-              <!-- PC Klien Hardware Illustration -->
-              <g transform="translate(20,198)">
-                <rect width="118" height="92" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2"/>
-                <rect x="35" y="12" width="48" height="30" rx="3" fill="#0f172a" stroke="#6ee7b7" stroke-width="1.5"/>
-                <rect x="52" y="42" width="14" height="6" fill="#6ee7b7"/>
-                <rect x="44" y="48" width="30" height="3" rx="1.5" fill="#6ee7b7"/>
-                <text x="59" y="67" fill="#6ee7b7" font-size="11.5" font-weight="bold" text-anchor="middle">PC Siswa</text>
-                <text x="59" y="82" fill="#e2e8f0" font-size="10" text-anchor="middle" font-family="Consolas">192.168.10.10</text>
-              </g>
-
-              <!-- Router MikroTik Hardware Box -->
-              <g transform="translate(248,105)">
-                <rect width="144" height="130" rx="12" fill="#0f172a" stroke="url(#rbGrad)" stroke-width="3"/>
-                <text x="72" y="24" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">🛡️ Router MikroTik</text>
-                <text x="72" y="40" fill="#7dd3fc" font-size="10" text-anchor="middle" font-family="Consolas">192.168.10.1</text>
-                <!-- Ethernet Port LEDs -->
-                <rect x="24" y="49" width="20" height="14" rx="2" fill="#0284c7"/><circle cx="34" cy="56" r="2.5" fill="#a7f3d0"/>
-                <rect x="50" y="49" width="20" height="14" rx="2" fill="#ca8a04"/><circle cx="60" cy="56" r="2.5" fill="#fef08a"/>
-                <rect x="76" y="49" width="20" height="14" rx="2" fill="#334155"/>
-                <rect x="102" y="49" width="20" height="14" rx="2" fill="#334155"/>
-                <!-- Status screen -->
-                <rect x="14" y="72" width="116" height="22" rx="5" fill="#1e293b" stroke="#334155"/>
-                <text id="routerChainText" x="72" y="87" fill="#5eead4" font-size="10" font-weight="bold" text-anchor="middle">CHAIN: STANDBY</text>
-                <rect x="14" y="99" width="116" height="22" rx="5" fill="#1e293b" stroke="#334155"/>
-                <text id="routerStatusText" x="72" y="114" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Siap Menyaring Paket</text>
-              </g>
-
-              <!-- Portal LMS -->
-              <g transform="translate(500,42)">
-                <rect width="120" height="92" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
-                <text x="60" y="34" font-size="22" text-anchor="middle">🎓</text>
-                <text x="60" y="58" fill="#93c5fd" font-size="11.5" font-weight="bold" text-anchor="middle">Portal LMS</text>
-                <text x="60" y="75" fill="#cbd5e1" font-size="9.5" text-anchor="middle">Web Belajar (Aman)</text>
-              </g>
-
-              <!-- Situs Terlarang -->
-              <g transform="translate(500,198)">
-                <rect width="120" height="92" rx="10" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
-                <text x="60" y="34" font-size="22" text-anchor="middle">⛔</text>
-                <text x="60" y="58" fill="#fca5a5" font-size="11.5" font-weight="bold" text-anchor="middle">Situs Terlarang</text>
-                <text x="60" y="75" fill="#cbd5e1" font-size="9.5" text-anchor="middle">103.50.10.99</text>
-              </g>
-            </svg>
+          <div style="display:grid; grid-template-columns:1fr 1fr 0.9fr auto; gap:6px; margin-bottom:10px;">
+            <input type="text" id="newUName" placeholder="Username / Nama" style="padding:6px 8px; border:1px solid var(--border); border-radius:7px;">
+            <input type="text" id="newUPass" placeholder="Password" style="padding:6px 8px; border:1px solid var(--border); border-radius:7px;">
+            <select id="newURole" style="padding:6px 8px; border:1px solid var(--border); border-radius:7px;">
+              <option value="siswa">Siswa</option>
+              <option value="guru">Guru</option>
+              <option value="admin">Admin</option>
+            </select>
+            <button class="btn btn-primary" onclick="addUser()">+</button>
           </div>
-
-          <div id="lockoutBanner" class="lockout-alert">
-            <div>🚨 <b>ADMIN TERKUNCI (LOCKED OUT)!</b> PC Admin gagal buka WinBox karena rule <code>drop</code> berada di atas <code>accept Admin_PC</code>!</div>
-            <button class="btn btn-safe on" onclick="rollbackSafeMode()">↺ Pulihkan Safe Mode</button>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="adminUsersBody"></tbody>
+            </table>
           </div>
-
-          <div id="narrator" class="narrator">
-            <b>Keterangan Mudah:</b> Saat ini terpasang <b>Kasus Bug 1</b>. Coba klik tombol hijau <b>"▶ Uji Semua"</b> di sebelah kanan, lalu lihat kenapa PC Admin ikut terkunci! Setelah itu geser baris <code>Izinkan Admin</code> ke paling atas memakai tombol <b>↑</b>.
-          </div>
-        </div>
-      </div>
-
-      <!-- KANAN: UJI & LOG / CLI -->
-      <div class="card">
-        <div class="card-head">
-          <span>🧪 Langkah 3: Uji Kebijakan (Test Matrix)</span>
-          <button class="btn btn-success" style="padding:5px 10px;" onclick="runAllTests()">▶ Uji Semua</button>
-        </div>
-        <div class="card-body">
-          <div class="score-box">
-            <div>
-              <div style="font-size:11px; color:#cbd5e1;">Skor Keamanan LabNet</div>
-              <div id="scoreText" class="score-big">0 / 6 Skenario Lulus</div>
-            </div>
-            <span id="scoreBadge" class="pill">Belum Diuji</span>
-          </div>
-
-          <div id="testList" class="test-list"></div>
-
-          <div style="display:flex; gap:6px; margin-bottom:6px; align-items:center;">
-            <button class="btn btn-primary" id="tabLogBtn" style="padding:4px 9px; font-size:11px;" onclick="switchSubTab('log')">📜 Log MikroTik</button>
-            <button class="btn" id="tabCliBtn" style="padding:4px 9px; font-size:11px;" onclick="switchSubTab('cli')">⌨️ Perintah CLI</button>
-            <button class="btn" style="margin-left:auto; padding:4px 9px; font-size:11px;" onclick="copyCli()">📋 Salin CLI</button>
-          </div>
-          <div id="logPanel" class="code-box">Catatan Log akan muncul di sini saat paket mengenai rule yang mencentang Log...</div>
-          <div id="cliPanel" class="code-box" style="display:none;"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== TAB 3: KUIS & PANDUAN WINBOX ==================== -->
-  <section id="tab-panduan" class="tab-page">
-    <div class="two-col">
-      <!-- Kuis Cek Paham -->
-      <div class="card">
-        <div class="card-head">🎯 Kuis Cek Pemahaman (Sebelum Pegang Router Asli!)</div>
-        <div class="card-body">
-          <div class="quiz-q">
-            <h4>1. Guru meminta memblokir siswa agar tidak bisa membuka WinBox router. Chain apa yang harus dipilih?</h4>
-            <label class="quiz-opt"><input type="radio" name="q1" value="a"> a. <code>forward</code> (karena melewati router)</label>
-            <label class="quiz-opt"><input type="radio" name="q1" value="b"> b. <code>input</code> (karena tujuannya masuk ke router)</label>
-            <label class="quiz-opt"><input type="radio" name="q1" value="c"> c. <code>output</code> (karena keluar dari router)</label>
-            <div class="quiz-feedback" id="fb1"></div>
-          </div>
-          <div class="quiz-q">
-            <h4>2. Agar PC Admin (192.168.10.2) TIDAK ikut terblokir saat aturan blokir WinBox dipasang, di mana posisi aturan <code>accept Admin</code>?</h4>
-            <label class="quiz-opt"><input type="radio" name="q2" value="a"> a. Di baris paling atas (di atas aturan <code>drop</code>)</label>
-            <label class="quiz-opt"><input type="radio" name="q2" value="b"> b. Di baris paling bawah (setelah aturan <code>drop</code>)</label>
-            <label class="quiz-opt"><input type="radio" name="q2" value="c"> c. Bebas ditaruh di mana saja</label>
-            <div class="quiz-feedback" id="fb2"></div>
-          </div>
-          <div class="quiz-q">
-            <h4>3. Kamu ingin memblokir situs hiburan saja tanpa mematikan Portal LMS sekolah. Parameter apa yang wajib diisi pada <code>chain=forward</code>?</h4>
-            <label class="quiz-opt"><input type="radio" name="q3" value="a"> a. Blokir port <code>80,443</code> tanpa tujuan (biar semua mati)</label>
-            <label class="quiz-opt"><input type="radio" name="q3" value="b"> b. Isi <code>Dst. Address List = Situs_Terlarang</code></label>
-            <label class="quiz-opt"><input type="radio" name="q3" value="c"> c. Pindahkan ke <code>chain=input</code></label>
-            <div class="quiz-feedback" id="fb3"></div>
-          </div>
-          <button class="btn btn-teal" onclick="checkQuiz()">✔ Cek Jawaban Kuis</button>
-          <span id="quizScore" style="margin-left:10px; font-weight:800;"></span>
-        </div>
-      </div>
-
-      <!-- Panduan Langkah WinBox Fisik -->
-      <div class="card">
-        <div class="card-head">🔌 Panduan Praktik di Router MikroTik Fisik (WinBox)</div>
-        <div class="card-body">
-          <div class="step-card">
-            <div class="step-badge">1</div>
-            <div><b>Cek Kabel &amp; Aktifkan Safe Mode</b><br>Hubungkan kabel WAN ke <code>ether1</code>, PC Admin &amp; Siswa ke <code>ether2</code>. Buka WinBox → klik tombol <b>Safe Mode</b> di pojok kiri atas sebelum mengedit firewall.</div>
-          </div>
-          <div class="step-card">
-            <div class="step-badge">2</div>
-            <div><b>Buat Address Lists</b><br>Buka <b>IP → Firewall → Tab Address Lists → +</b>. Buat list <code>Admin_PC</code> (`192.168.10.2`) dan <code>Situs_Terlarang</code> (IP/domain target uji dari guru).</div>
-          </div>
-          <div class="step-card">
-            <div class="step-badge">3</div>
-            <div><b>Tambahkan Filter Rules (Perhatikan Urutan!)</b><br>Buka tab <b>Filter Rules → +</b>. Pasang aturan <b>Allow Admin (`accept`)</b> di nomor urut <code>0</code>, baru pasang aturan <code>drop</code> WinBox/SSH, <code>drop</code> ICMP, dan <code>drop</code> Situs Terlarang (`forward`).</div>
-          </div>
-          <div class="step-card">
-            <div class="step-badge">4</div>
-            <div><b>Uji dari PC Admin vs PC Siswa</b><br>Lakukan <code>ping</code>, buka WinBox, dan akses web dari kedua PC. Periksa angka <b>Packets</b> dan menu <b>Log</b> di WinBox, lalu catat jujur ke LKPD <i>Test Matrix</i>!</div>
-          </div>
-          <button class="btn btn-primary" onclick="openTab('simulasi', document.querySelectorAll('.nav-tab')[1])">← Kembali ke Lab Simulasi</button>
         </div>
       </div>
     </div>
@@ -1016,513 +762,650 @@
 </div>
 
 <script>
-// ==================== TABS ====================
-function openTab(name, btn) {
-  document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-' + name).classList.add('active');
-  if (btn) btn.classList.add('active');
-}
-function goToSim() {
-  openTab('simulasi', document.querySelectorAll('.nav-tab')[1]);
+const DB_KEY = 'labnet_shield_db_v1';
+const DEFAULT_SHEET_URL = '';
+
+// ==================== SEED DATABASE & DUMMY SISWA ====================
+function getDefaultDB() {
+  return {
+    sheetUrl: '',
+    users: [
+      { id: 1, username: 'admin', pass: 'admin123', role: 'admin', active: true },
+      { id: 2, username: 'guru', pass: 'guru123', role: 'guru', active: true },
+      { id: 3, username: 'andi_tkj1', pass: '123', role: 'siswa', active: true },
+      { id: 4, username: 'siti_tkj1', pass: '123', role: 'siswa', active: true }
+    ],
+    students: [
+      { id: 101, nama: 'Andi Pratama', kelas: 'XI TKJ 1', jalur: 'Pengayaan', skorPraktik: 100, skorKuis: 100, nilaiAkhir: 100, xp: 120, rules: '#0[input:Admin->winbox=accept]; #1[input:LAN->winbox=drop]', updated: '07/12/2026 08:15' },
+      { id: 102, nama: 'Siti Rahmawati', kelas: 'XI TKJ 1', jalur: 'Reguler', skorPraktik: 100, skorKuis: 80, nilaiAkhir: 90, xp: 90, rules: '#0[input:Admin->winbox=accept]; #1[forward:LAN->badweb=drop]', updated: '07/12/2026 08:22' },
+      { id: 103, nama: 'Bagas Saputra', kelas: 'XI TKJ 1', jalur: 'Pemula', skorPraktik: 67, skorKuis: 80, nilaiAkhir: 74, xp: 60, rules: '#0[input:LAN->ping=drop]', updated: '07/12/2026 08:30' },
+      { id: 104, nama: 'Nadia Kusuma', kelas: 'XI TKJ 1', jalur: 'Reguler', skorPraktik: 100, skorKuis: 80, nilaiAkhir: 90, xp: 95, rules: '#0[input:Admin->winbox=accept]; #1[input:LAN->winbox=drop]', updated: '07/12/2026 08:40' },
+      { id: 105, nama: 'Rizky Hidayat', kelas: 'XI TKJ 2', jalur: 'Pemula', skorPraktik: 33, skorKuis: 60, nilaiAkhir: 47, xp: 25, rules: '#0[input:LAN->winbox=drop] (Admin Terkunci)', updated: '07/12/2026 09:05' },
+      { id: 106, nama: 'Dewi Lestari', kelas: 'XI TKJ 2', jalur: 'Pengayaan', skorPraktik: 100, skorKuis: 100, nilaiAkhir: 100, xp: 130, rules: '#0[input:Admin->winbox=accept]; #4[input:LAN->telnet=drop]', updated: '07/12/2026 09:12' },
+      { id: 107, nama: 'Fajar Nugroho', kelas: 'XI TKJ 2', jalur: 'Reguler', skorPraktik: 67, skorKuis: 80, nilaiAkhir: 74, xp: 55, rules: '#0[input:Admin->winbox=accept]; #1[input:LAN->ping=drop]', updated: '07/12/2026 09:20' },
+      { id: 108, nama: 'Aulia Putri', kelas: 'XI TKJ 2', jalur: 'Pemula', skorPraktik: 100, skorKuis: 60, nilaiAkhir: 80, xp: 85, rules: '#0[input:Admin->winbox=accept]; #1[forward:LAN->badweb=drop]', updated: '07/12/2026 09:33' }
+    ],
+    accessLogs: [
+      { time: '07/12/2026 08:05', user: 'guru', role: 'guru', action: 'LOGIN_GURU', detail: 'Memantau kelas XI TKJ 1' },
+      { time: '07/12/2026 08:15', user: 'Andi Pratama', role: 'siswa', action: 'SELESAI_KUIS', detail: 'Nilai Akhir: 100 (Pengayaan)' },
+      { time: '07/12/2026 08:30', user: 'Bagas Saputra', role: 'siswa', action: 'SELESAI_PRAKTIK', detail: 'Skor Praktik: 67 (Pemula)' },
+      { time: '07/12/2026 09:05', user: 'Rizky Hidayat', role: 'siswa', action: 'SELESAI_KUIS', detail: 'Nilai Akhir: 47 (Belum Tuntas)' },
+      { time: '07/12/2026 09:12', user: 'Dewi Lestari', role: 'siswa', action: 'SELESAI_KUIS', detail: 'Nilai Akhir: 100 (Pengayaan)' }
+    ]
+  };
 }
 
-// ==================== STATE ====================
-let currentMode = 'B';
-let safeMode = true;
-let safeSnapshot = null;
-let editingId = null;
-let isAnimating = false;
-let nextId = 1;
-let rules = [];
-let testResults = {};
-let logs = [];
+let db = loadDB();
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  const fresh = getDefaultDB();
+  localStorage.setItem(DB_KEY, JSON.stringify(fresh));
+  return fresh;
+}
+function saveDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function logAccess(user, role, action, detail) {
+  db.accessLogs.unshift({
+    time: new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }),
+    user, role, action, detail
+  });
+  if (db.accessLogs.length > 80) db.accessLogs.pop();
+  saveDB();
+}
 
-const SCENARIOS = [
-  { id: 1, minMode: 'A', title: 'Uji 1: Ping ke Router dari Siswa', meta: '192.168.10.10 → Router (ICMP) | Harapan: Diblokir',
-    pkt: { src: 'Klien', dst: 'Router', inIf: 'ether2-LAN', proto: 'icmp', conn: 'new', label: 'PING', from: [79, 244], mid: [320, 170], to: [320, 170] }, chain: 'input', expected: 'block' },
-  { id: 2, minMode: 'A', title: 'Uji 2: WinBox ke Router dari Siswa', meta: '192.168.10.10 → TCP 8291 | Harapan: Ditolak',
-    pkt: { src: 'Klien', dst: 'Router', inIf: 'ether2-LAN', proto: 'tcp:8291', conn: 'new', label: 'SISWA:8291', from: [79, 244], mid: [320, 170], to: [320, 170] }, chain: 'input', expected: 'block' },
-  { id: 3, minMode: 'A', title: 'Uji 3: WinBox ke Router dari PC Admin', meta: '192.168.10.2 → TCP 8291 | Harapan: Berhasil Masuk',
-    pkt: { src: 'Admin_PC', dst: 'Router', inIf: 'ether2-LAN', proto: 'tcp:8291', conn: 'new', label: 'ADMIN:8291', from: [79, 88], mid: [320, 170], to: [320, 170] }, chain: 'input', expected: 'allow' },
-  { id: 4, minMode: 'A', title: 'Uji 4: Siswa Buka Situs Terlarang', meta: 'Siswa → Situs_Terlarang | Harapan: Diblokir',
-    pkt: { src: 'Klien', dst: 'Situs_Terlarang', inIf: 'ether2-LAN', proto: 'tcp:443', conn: 'new', label: 'WEB:BLOKIR', from: [79, 244], mid: [320, 170], to: [560, 244] }, chain: 'forward', expected: 'block' },
-  { id: 5, minMode: 'A', title: 'Uji 5: Siswa Buka Portal LMS Sekolah', meta: 'Siswa → Portal_LMS | Harapan: Tetap Lancar',
-    pkt: { src: 'Klien', dst: 'Portal_LMS', inIf: 'ether2-LAN', proto: 'tcp:443', conn: 'new', label: 'WEB:LMS', from: [79, 244], mid: [320, 170], to: [560, 88] }, chain: 'forward', expected: 'allow' },
-  { id: 6, minMode: 'A', title: 'Uji 6: Bukti Log Blokir Aktif', meta: 'Centang Log pada rule blokir & uji', special: 'check_log', expected: 'log_ok' },
-  { id: 7, minMode: 'C', title: 'Uji 7 [C]: Blokir Telnet (TCP 23)', meta: 'Siswa → Router (TCP 23) | Harapan: Diblokir',
-    pkt: { src: 'Klien', dst: 'Router', inIf: 'ether2-LAN', proto: 'tcp:23', conn: 'new', label: 'TELNET:23', from: [79, 244], mid: [320, 170], to: [320, 170] }, chain: 'input', expected: 'block' },
-  { id: 8, minMode: 'C', title: 'Uji 8 [C]: Stateful (established,related)', meta: 'Balasan dari WAN ke Klien | Harapan: Lolos',
-    pkt: { src: 'any', dst: 'Klien', inIf: 'ether1-WAN', proto: 'tcp:443', conn: 'established,related', label: 'EST/REL', from: [560, 88], mid: [320, 170], to: [79, 244] }, chain: 'forward', expected: 'allow' },
-  { id: 9, minMode: 'C', title: 'Uji 9 [C]: Deteksi Port Scan (PSD)', meta: 'Siswa scanning port | Harapan: Diblokir',
-    pkt: { src: 'Klien', dst: 'Router', inIf: 'ether2-LAN', proto: 'tcp:psd', conn: 'new', label: 'PORTSCAN', from: [79, 244], mid: [320, 170], to: [320, 170] }, chain: 'input', expected: 'block' }
+// ==================== SESSION & LOGIN ====================
+let session = null; // { role, nama, kelas, level }
+let rules = [];     // SELALU KOSONG di awal praktik!
+let hearts = 3;
+let maxHearts = 3;
+let xp = 0;
+let waveStatus = {};
+let busy = false;
+let quizScore = 0;
+let quizCorrect = 0;
+
+function populateDummyDropdown() {
+  const sel = document.getElementById('dummySelect');
+  sel.innerHTML = '<option value="">-- Siswa Baru (Ketik Nama Sendiri) --</option>' +
+    db.students.map(s => `<option value="${s.id}">${s.nama} (${s.kelas} • ${s.jalur})</option>`).join('');
+}
+function pickDummyStudent(id) {
+  if (!id) {
+    document.getElementById('inNama').value = '';
+    document.getElementById('inKelas').value = '';
+    return;
+  }
+  const s = db.students.find(x => String(x.id) === String(id));
+  if (s) {
+    document.getElementById('inNama').value = s.nama;
+    document.getElementById('inKelas').value = s.kelas;
+    const card = document.querySelector(`.lvl-card[data-lvl="${s.jalur}"]`);
+    if (card) pickLevel(s.jalur, card);
+  }
+}
+
+function switchRoleTab(role, btn) {
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  ['siswa', 'guru', 'admin'].forEach(r => {
+    document.getElementById('login-' + r).style.display = (r === role) ? 'block' : 'none';
+  });
+}
+
+let chosenLevel = 'Pemula';
+function pickLevel(lvl, el) {
+  chosenLevel = lvl;
+  document.querySelectorAll('.lvl-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function loginSiswa() {
+  const nama = document.getElementById('inNama').value.trim();
+  const kelas = document.getElementById('inKelas').value.trim();
+  if (!nama || !kelas) { alert('Isi Nama Lengkap dan Kelas terlebih dahulu!'); return; }
+
+  session = { role: 'siswa', nama, kelas, level: chosenLevel };
+  rules = []; // Kosongkan rule dulu!
+  waveStatus = {};
+  xp = 0;
+  maxHearts = (chosenLevel === 'Pengayaan') ? 2 : 3;
+  hearts = maxHearts;
+  quizScore = 0;
+  quizCorrect = 0;
+
+  logAccess(nama, 'siswa', 'LOGIN_SISWA', `Masuk jalur ${chosenLevel} (${kelas})`);
+  document.getElementById('studentStepper').style.display = 'flex';
+  ['materi', 'praktik', 'kuis', 'hasil'].forEach(id => document.getElementById('st-' + id).disabled = false);
+  document.getElementById('st-beranda').classList.add('done');
+  updateUserChip(`${nama} (${chosenLevel})`);
+  goStep('materi');
+}
+
+function loginStaff(role) {
+  const u = document.getElementById(role === 'guru' ? 'gUser' : 'aUser').value.trim();
+  const p = document.getElementById(role === 'guru' ? 'gPass' : 'aPass').value.trim();
+  const found = db.users.find(x => x.username === u && x.pass === p && x.role === role && x.active);
+  if (!found) {
+    logAccess(u || 'unknown', role, 'LOGIN_GAGAL', 'Username/password salah atau akun nonaktif');
+    alert('Username atau password salah! (Demo: guru/guru123 atau admin/admin123)');
+    return;
+  }
+  session = { role, nama: found.username };
+  logAccess(found.username, role, role === 'guru' ? 'LOGIN_GURU' : 'LOGIN_ADMIN', 'Membuka dashboard');
+  document.getElementById('studentStepper').style.display = 'none';
+  updateUserChip(`${role.toUpperCase()}: ${found.username}`);
+  showPage(role);
+  if (role === 'guru') renderGuruDashboard();
+  else renderAdminDashboard();
+}
+
+function updateUserChip(txt) {
+  document.getElementById('userChip').style.display = 'flex';
+  document.getElementById('userChipTxt').textContent = txt;
+}
+
+function logout() {
+  if (session) logAccess(session.nama, session.role, 'LOGOUT', 'Keluar sesi');
+  session = null;
+  document.getElementById('userChip').style.display = 'none';
+  document.getElementById('studentStepper').style.display = 'flex';
+  document.querySelectorAll('.step-pill').forEach(p => {
+    p.classList.remove('done', 'active');
+    if (p.id !== 'st-beranda') p.disabled = true;
+  });
+  document.getElementById('st-beranda').classList.add('active');
+  populateDummyDropdown();
+  showPage('beranda');
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+}
+
+function goStep(step) {
+  if (!session || session.role !== 'siswa') return;
+  document.querySelectorAll('.step-pill').forEach(p => p.classList.remove('active'));
+  document.getElementById('st-' + step).classList.add('active');
+  showPage(step);
+  if (step === 'materi') logAccess(session.nama, 'siswa', 'BUKA_MATERI', 'Membaca konsep umum');
+  if (step === 'hasil') renderHasil();
+}
+
+// ==================== 3. SEMI-GAME PRAKTIK ====================
+const WAVES = [
+  {
+    id: 1, pengayaanOnly: false,
+    title: 'Misi 1: Lindungi WinBox Router',
+    desc: 'Hanya PC Admin yang boleh masuk WinBox (8291), PC Siswa harus ditolak!',
+    packets: [
+      { chain: 'input', src: 'Admin', target: 'winbox', expect: 'accept', label: 'ADMIN:8291', from: [70, 64], mid: [300, 118], to: [300, 118] },
+      { chain: 'input', src: 'Siswa', target: 'winbox', expect: 'drop', label: 'SISWA:8291', from: [70, 172], mid: [300, 118], to: [300, 118] }
+    ]
+  },
+  {
+    id: 2, pengayaanOnly: false,
+    title: 'Misi 2: Hentikan Ping Flood ke Router',
+    desc: 'Blokir paket Ping (ICMP) dari PC Siswa yang menuju Router!',
+    packets: [
+      { chain: 'input', src: 'Siswa', target: 'ping', expect: 'drop', label: 'PING', from: [70, 172], mid: [300, 118], to: [300, 118] }
+    ]
+  },
+  {
+    id: 3, pengayaanOnly: false,
+    title: 'Misi 3: Saring Akses Web Siswa',
+    desc: 'Blokir akses PC Siswa ke Situs Terlarang, tetapi Portal LMS harus tetap lancar!',
+    packets: [
+      { chain: 'forward', src: 'Siswa', target: 'badweb', expect: 'drop', label: 'WEB:BLOKIR', from: [70, 172], mid: [300, 118], to: [530, 172] },
+      { chain: 'forward', src: 'Siswa', target: 'lms', expect: 'accept', label: 'WEB:LMS', from: [70, 172], mid: [300, 118], to: [530, 64] }
+    ]
+  },
+  {
+    id: 4, pengayaanOnly: true,
+    title: 'Misi 4 [Pengayaan]: Tutup Celah Telnet (Port 23)',
+    desc: 'Tolak koneksi Telnet tidak terenkripsi dari jaringan LAN ke Router!',
+    packets: [
+      { chain: 'input', src: 'Siswa', target: 'telnet', expect: 'drop', label: 'TELNET:23', from: [70, 172], mid: [300, 118], to: [300, 118] }
+    ]
+  }
 ];
 
-function setMode(m) {
-  currentMode = m;
-  document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
-  const isC = (m === 'C');
-  document.getElementById('connStateWrap').style.display = isC ? 'block' : 'none';
-  document.getElementById('commentWrap').className = isC ? 'field' : 'field span-2';
-  document.querySelectorAll('.opt-c').forEach(o => o.style.display = isC ? 'block' : 'none');
+const TARGET_TXT = {
+  winbox: 'WinBox (8291)', ping: 'Ping (ICMP)', badweb: 'Situs Terlarang',
+  lms: 'Portal LMS', allweb: 'Semua Web (80,443)', telnet: 'Telnet (23)'
+};
 
-  const hb = document.getElementById('hintBox');
-  if (m === 'A') {
-    hb.classList.add('show');
-    hb.innerHTML = '💡 <b>Tips Jalur A:</b> Gunakan 4 tombol <b>"Isi Cepat Form"</b> di bawah untuk memasang aturan, lalu pastikan <b>Izinkan Admin</b> berada di baris nomor <b>0</b>!';
-  } else {
-    hb.classList.remove('show');
-  }
-  renderTests();
-  updateScore();
+function enterPractice() {
+  document.getElementById('st-materi').classList.add('done');
+  document.getElementById('hudLevel').textContent = 'Jalur: ' + session.level;
+  document.getElementById('hintBtn').style.display = (session.level === 'Pemula') ? 'inline-flex' : 'none';
+  document.getElementById('optTelnet').style.display = (session.level === 'Pengayaan') ? 'block' : 'none';
+  document.getElementById('hintDrawer').classList.remove('show');
+  renderPractice();
+  goStep('praktik');
 }
 
-function fillQuick(type) {
-  const set = (c, s, d, i, p, a, l, cm) => {
-    document.getElementById('fChain').value = c;
-    document.getElementById('fSrc').value = s;
-    document.getElementById('fDst').value = d;
-    document.getElementById('fInIf').value = i;
-    document.getElementById('fProto').value = p;
-    document.getElementById('fAction').value = a;
-    document.getElementById('fLog').checked = l;
-    document.getElementById('fComment').value = cm;
-  };
-  if (type === 'allow_admin') set('input', 'Admin_PC', 'any', 'any', 'tcp:8291,22', 'accept', false, 'Izinkan Admin WinBox');
-  if (type === 'drop_winbox') set('input', 'LAN', 'any', 'ether2-LAN', 'tcp:8291,22', 'drop', true, 'Blokir WinBox Siswa');
-  if (type === 'drop_ping') set('input', 'LAN', 'any', 'any', 'icmp', 'drop', true, 'Blokir Ping ke Router');
-  if (type === 'drop_web') set('forward', 'LAN', 'Situs_Terlarang', 'any', 'any', 'drop', true, 'Blokir Situs Terlarang');
+function showHint() {
+  const hd = document.getElementById('hintDrawer');
+  hd.classList.toggle('show');
+  hd.innerHTML = '💡 <b>Petunjuk Umum:</b> Perhatikan perbedaan tujuan paket (masuk ke Router vs melewati Router ke Web), dan ingat prinsip <i>First-Match</i>: aturan khusus selalu diletakkan di atas aturan umum!';
 }
 
-function toggleSafeMode() {
-  safeMode = !safeMode;
-  const btn = document.getElementById('safeModeBtn');
-  btn.classList.toggle('on', safeMode);
-  btn.textContent = safeMode ? '🔒 Safe Mode: ON' : '🔓 Safe Mode: OFF';
-  if (safeMode) saveSnapshot();
+function addRule() {
+  rules.push({
+    chain: document.getElementById('fChain').value,
+    src: document.getElementById('fSrc').value,
+    target: document.getElementById('fTarget').value,
+    action: document.getElementById('fAction').value
+  });
+  waveStatus = {};
+  renderPractice();
 }
-function saveSnapshot() {
-  if (safeMode) safeSnapshot = JSON.parse(JSON.stringify(rules));
-}
-function rollbackSafeMode() {
-  if (safeSnapshot) {
-    rules = JSON.parse(JSON.stringify(safeSnapshot));
-    document.getElementById('lockoutBanner').classList.remove('show');
-    addLog('system,info', 'Safe Mode mengembalikan aturan sebelum Admin terkunci.');
-    renderAll();
-  }
-}
-
-function mkRule(chain, src, dst, inIf, proto, conn, action, log, comment) {
-  return { id: nextId++, chain, src, dst, inIf, proto, conn, action, log, comment, packets: 0, disabled: false };
-}
-
-function loadPreset(val) {
-  if (!val) return;
-  saveSnapshot();
-  nextId = 1;
-  testResults = {};
-  document.getElementById('lockoutBanner').classList.remove('show');
-  if (val === 'empty') rules = [];
-  else if (val === 'bug_order') {
-    rules = [
-      mkRule('input', 'LAN', 'any', 'ether2-LAN', 'tcp:8291,22', 'any', 'drop', true, 'Blokir WinBox Siswa'),
-      mkRule('input', 'Admin_PC', 'any', 'any', 'tcp:8291,22', 'any', 'accept', false, 'Izinkan Admin (Salah Posisi!)'),
-      mkRule('input', 'LAN', 'any', 'any', 'icmp', 'any', 'drop', true, 'Blokir Ping Router'),
-      mkRule('forward', 'LAN', 'Situs_Terlarang', 'any', 'any', 'any', 'drop', true, 'Blokir Situs Terlarang'),
-    ];
-  } else if (val === 'bug_chain') {
-    rules = [
-      mkRule('input', 'Admin_PC', 'any', 'any', 'tcp:8291,22', 'any', 'accept', false, 'Izinkan Admin WinBox'),
-      mkRule('input', 'LAN', 'any', 'ether2-LAN', 'tcp:8291,22', 'any', 'drop', true, 'Blokir WinBox Siswa'),
-      mkRule('input', 'LAN', 'any', 'any', 'icmp', 'any', 'drop', true, 'Blokir Ping Router'),
-      mkRule('input', 'LAN', 'Situs_Terlarang', 'any', 'any', 'any', 'drop', true, 'Salah Chain! (Harusnya forward)'),
-    ];
-  } else if (val === 'bug_over') {
-    rules = [
-      mkRule('input', 'Admin_PC', 'any', 'any', 'tcp:8291,22', 'any', 'accept', false, 'Izinkan Admin WinBox'),
-      mkRule('input', 'LAN', 'any', 'ether2-LAN', 'tcp:8291,22', 'any', 'drop', true, 'Blokir WinBox Siswa'),
-      mkRule('input', 'LAN', 'any', 'any', 'icmp', 'any', 'drop', true, 'Blokir Ping Router'),
-      mkRule('forward', 'LAN', 'any', 'ether2-LAN', 'tcp:80,443', 'any', 'drop', true, 'Over-Blocking! Semua Web Mati'),
-    ];
-  } else if (val === 'sol_b') {
-    rules = [
-      mkRule('input', 'Admin_PC', 'any', 'any', 'tcp:8291,22', 'any', 'accept', false, 'Izinkan Admin WinBox'),
-      mkRule('input', 'LAN', 'any', 'ether2-LAN', 'tcp:8291,22', 'any', 'drop', true, 'Blokir WinBox Siswa'),
-      mkRule('input', 'LAN', 'any', 'any', 'icmp', 'any', 'drop', true, 'Blokir Ping Router'),
-      mkRule('forward', 'LAN', 'Situs_Terlarang', 'any', 'any', 'any', 'drop', true, 'Blokir Situs Terlarang'),
-    ];
-  } else if (val === 'sol_c') {
-    setMode('C');
-    rules = [
-      mkRule('input', 'any', 'any', 'any', 'any', 'established,related', 'accept', false, 'Stateful Input'),
-      mkRule('input', 'any', 'any', 'any', 'any', 'invalid', 'drop', true, 'Drop Invalid'),
-      mkRule('forward', 'any', 'any', 'any', 'any', 'established,related', 'accept', false, 'Stateful Forward'),
-      mkRule('input', 'Admin_PC', 'any', 'any', 'tcp:8291,22', 'any', 'accept', false, 'Izinkan Admin WinBox'),
-      mkRule('input', 'LAN', 'any', 'ether2-LAN', 'tcp:8291,22', 'any', 'drop', true, 'Blokir WinBox Siswa'),
-      mkRule('input', 'LAN', 'any', 'any', 'tcp:23', 'any', 'drop', true, 'Blokir Telnet'),
-      mkRule('input', 'LAN', 'any', 'any', 'tcp:psd', 'any', 'drop', true, 'Blokir Port Scan'),
-      mkRule('input', 'LAN', 'any', 'any', 'icmp', 'any', 'drop', true, 'Blokir Ping Router'),
-      mkRule('forward', 'LAN', 'Situs_Terlarang', 'any', 'any', 'any', 'drop', true, 'Blokir Situs Terlarang'),
-    ];
-  }
-  renderAll();
-  document.getElementById('presetSelect').value = '';
-}
-
-function saveRule() {
-  saveSnapshot();
-  const chain = document.getElementById('fChain').value;
-  const src = document.getElementById('fSrc').value;
-  const dst = document.getElementById('fDst').value;
-  const inIf = document.getElementById('fInIf').value;
-  const proto = document.getElementById('fProto').value;
-  const conn = currentMode === 'C' ? document.getElementById('fConn').value : 'any';
-  const action = document.getElementById('fAction').value;
-  const log = document.getElementById('fLog').checked;
-  const comment = document.getElementById('fComment').value.trim();
-
-  if (editingId !== null) {
-    const r = rules.find(x => x.id === editingId);
-    if (r) Object.assign(r, { chain, src, dst, inIf, proto, conn, action, log, comment });
-    cancelEdit();
-  } else {
-    rules.push(mkRule(chain, src, dst, inIf, proto, conn, action, log, comment));
-  }
-  document.getElementById('fComment').value = '';
-  document.getElementById('fLog').checked = false;
-  testResults = {};
-  renderAll();
-}
-
-function editRule(id) {
-  const r = rules.find(x => x.id === id);
-  if (!r) return;
-  editingId = id;
-  document.getElementById('fChain').value = r.chain;
-  document.getElementById('fSrc').value = r.src;
-  document.getElementById('fDst').value = r.dst;
-  document.getElementById('fInIf').value = r.inIf;
-  document.getElementById('fProto').value = r.proto;
-  document.getElementById('fConn').value = r.conn || 'any';
-  document.getElementById('fAction').value = r.action;
-  document.getElementById('fLog').checked = r.log;
-  document.getElementById('fComment').value = r.comment;
-  document.getElementById('addRuleBtn').textContent = '✓ Simpan Rule';
-  document.getElementById('cancelEditBtn').style.display = 'inline-flex';
-}
-function cancelEdit() {
-  editingId = null;
-  document.getElementById('addRuleBtn').textContent = '+ Pasang Rule';
-  document.getElementById('cancelEditBtn').style.display = 'none';
-  document.getElementById('fComment').value = '';
-}
-function moveRule(idx, dir) {
-  const t = idx + dir;
+function move(i, d) {
+  const t = i + d;
   if (t < 0 || t >= rules.length) return;
-  saveSnapshot();
-  [rules[idx], rules[t]] = [rules[t], rules[idx]];
-  testResults = {};
-  renderAll();
+  [rules[i], rules[t]] = [rules[t], rules[i]];
+  waveStatus = {};
+  renderPractice();
 }
-function toggleRule(id) {
-  saveSnapshot();
-  const r = rules.find(x => x.id === id);
-  if (r) r.disabled = !r.disabled;
-  testResults = {};
-  renderAll();
-}
-function deleteRule(id) {
-  saveSnapshot();
-  rules = rules.filter(x => x.id !== id);
-  testResults = {};
-  renderAll();
+function del(i) {
+  rules.splice(i, 1);
+  waveStatus = {};
+  renderPractice();
 }
 function clearRules() {
-  saveSnapshot();
   rules = [];
-  testResults = {};
-  document.getElementById('lockoutBanner').classList.remove('show');
-  renderAll();
-}
-function resetCounters() {
-  rules.forEach(r => r.packets = 0);
-  logs = [];
-  testResults = {};
-  renderAll();
+  waveStatus = {};
+  document.getElementById('gameFeedback').className = 'feedback-line';
+  document.getElementById('gameFeedback').textContent = 'Semua aturan dikosongkan. Silakan rancang ulang pertahananmu!';
+  renderPractice();
 }
 
-// Matching Engine
-function matchSrc(rs, ps) { return rs === 'any' || (rs === 'LAN' && (ps === 'Admin_PC' || ps === 'Klien')) || rs === ps; }
-function matchDst(rd, pd) { return rd === 'any' || rd === pd; }
-function matchInIf(ri, pi) { return ri === 'any' || ri === pi; }
-function matchProto(rp, pp) {
-  if (rp === 'any' || rp === pp) return true;
-  const [rP, rPorts] = rp.split(':');
-  const [pP, pPort] = pp.split(':');
-  return rP === pP && (!rPorts || rPorts.split(',').includes(pPort));
-}
-function matchConn(rc, pc) { return !rc || rc === 'any' || rc === pc; }
-function ruleMatches(r, p, ch) {
-  return !r.disabled && r.chain === ch && matchSrc(r.src, p.src) && matchDst(r.dst, p.dst) && matchInIf(r.inIf, p.inIf) && matchProto(r.proto, p.proto) && matchConn(r.conn, p.conn);
+function ruleMatch(r, p) {
+  if (r.chain !== p.chain) return false;
+  if (!(r.src === 'LAN' || r.src === p.src)) return false;
+  if (r.target === 'allweb' && (p.target === 'badweb' || p.target === 'lms')) return true;
+  return r.target === p.target;
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function runScenario(id) {
-  if (isAnimating) return;
-  const sc = SCENARIOS.find(s => s.id === id);
-  if (!sc) return;
+async function runWave(waveId) {
+  if (busy) return;
+  const wave = WAVES.find(w => w.id === waveId);
+  if (!wave) return;
+  busy = true;
+  let waveOk = true;
+  let failReason = '';
 
-  if (sc.special === 'check_log') {
-    const ok = logs.length > 0 && rules.some(r => !r.disabled && (r.action === 'drop' || r.action === 'reject') && r.log && r.packets > 0);
-    testResults[6] = ok ? 'pass' : 'fail';
-    document.getElementById('narrator').innerHTML = ok
-      ? '<b>Uji 6 Lulus ✔:</b> Menu Log sudah merekam paket yang diblokir! Bukti ini siap dicatat ke LKPD.'
-      : '<b>Uji 6 Belum Lulus:</b> Belum ada catatan Log. Pastikan centang <b>"Catat ke Log"</b> aktif di aturan blokir lalu jalankan Uji 1 atau Uji 2.';
-    renderTests();
-    updateScore();
-    return;
-  }
+  const pktEl = document.getElementById('pkt');
+  const pos = (x, y) => { pktEl.style.left = (x/600*100)+'%'; pktEl.style.top = (y/235*100)+'%'; };
 
-  isAnimating = true;
-  const dot = document.getElementById('pktDot');
-  const ci = document.getElementById('chainIndicator');
-  ci.textContent = `Chain: ${sc.chain.toUpperCase()}`;
-  ci.className = 'badge ' + (sc.chain === 'input' ? 'b-input' : 'b-forward');
-  document.getElementById('routerChainText').textContent = `CHAIN: ${sc.chain.toUpperCase()}`;
-  document.getElementById('routerStatusText').textContent = 'Cek Baris 0..N';
+  for (const p of wave.packets) {
+    document.getElementById('rChain').textContent = p.chain.toUpperCase();
+    pktEl.className = 'pkt';
+    pktEl.textContent = p.label;
+    pktEl.style.display = 'block';
+    pos(p.from[0], p.from[1]);
+    await sleep(80);
+    pktEl.style.transition = 'left 0.35s ease, top 0.35s ease';
+    pos(p.mid[0], p.mid[1]);
+    await sleep(370);
 
-  const setPos = (x, y) => {
-    dot.style.left = (x / 640 * 100) + '%';
-    dot.style.top = (y / 340 * 100) + '%';
-  };
-  dot.className = 'pkt-dot';
-  dot.textContent = sc.pkt.label;
-  dot.style.display = 'block';
-  setPos(sc.pkt.from[0], sc.pkt.from[1]);
-  await sleep(100);
-
-  dot.style.transition = 'left 0.42s ease, top 0.42s ease';
-  setPos(sc.pkt.mid[0], sc.pkt.mid[1]);
-  await sleep(450);
-
-  let matchedIdx = -1, matchedRule = null;
-  for (let i = 0; i < rules.length; i++) {
-    const tr = document.querySelectorAll('#rulesTbody tr.rule-row')[i];
-    if (tr) tr.classList.add('scanning');
-    await sleep(150);
-    if (ruleMatches(rules[i], sc.pkt, sc.chain)) {
-      matchedIdx = i;
-      matchedRule = rules[i];
-      rules[i].packets++;
-      if (tr) {
-        tr.classList.remove('scanning');
-        tr.classList.add(rules[i].action === 'accept' ? 'matched-accept' : 'matched-drop');
+    let hit = -1;
+    const rows = document.querySelectorAll('.rule-item');
+    for (let i = 0; i < rules.length; i++) {
+      if (rows[i]) rows[i].classList.add('scan');
+      await sleep(120);
+      if (ruleMatch(rules[i], p)) {
+        hit = i;
+        if (rows[i]) {
+          rows[i].classList.remove('scan');
+          rows[i].classList.add(rules[i].action === 'accept' ? 'hit-ok' : 'hit-bad');
+        }
+        break;
       }
+      if (rows[i]) rows[i].classList.remove('scan');
+    }
+
+    const res = hit >= 0 ? rules[hit].action : 'accept';
+    if (res === 'drop') { pktEl.classList.add('bad'); pktEl.textContent = '✖ DROP'; }
+    else {
+      pktEl.classList.add('ok'); pktEl.textContent = '✔ ACCEPT';
+      if (p.chain === 'forward') pos(p.to[0], p.to[1]);
+    }
+    await sleep(420);
+    pktEl.style.transition = 'none';
+    pktEl.style.display = 'none';
+
+    if (res !== p.expect) {
+      waveOk = false;
+      failReason = `Paket ${p.label} menghasilkan ${res.toUpperCase()}, padahal seharusnya ${p.expect.toUpperCase()}!`;
       break;
     }
-    if (tr) tr.classList.remove('scanning');
   }
 
-  const finalAction = matchedRule ? matchedRule.action : 'accept';
-  const isBlocked = (finalAction === 'drop' || finalAction === 'reject');
-
-  if (matchedRule && matchedRule.log) {
-    addLog('firewall,info', `${sc.chain}: in:${sc.pkt.inIf} proto ${sc.pkt.proto}, ${sc.pkt.src}->${sc.pkt.dst} [${finalAction.toUpperCase()} #${matchedIdx}]`);
-  }
-
-  if (isBlocked) {
-    dot.classList.add('blocked');
-    dot.textContent = '✖ DIBLOKIR';
-    document.getElementById('routerStatusText').textContent = `Diblokir Baris #${matchedIdx}`;
+  const fb = document.getElementById('gameFeedback');
+  if (waveOk) {
+    if (waveStatus[waveId] !== 'clear') xp += 30;
+    waveStatus[waveId] = 'clear';
+    fb.className = 'feedback-line ok';
+    fb.textContent = `✔ ${wave.title} BERHASIL! (+30 XP)`;
   } else {
-    dot.classList.add('ok');
-    dot.textContent = '✔ LOLOS';
-    document.getElementById('routerStatusText').textContent = matchedIdx >= 0 ? `Lolos Baris #${matchedIdx}` : 'Lolos (Default Accept)';
-    if (sc.chain === 'forward') setPos(sc.pkt.to[0], sc.pkt.to[1]);
+    waveStatus[waveId] = 'fail';
+    hearts = Math.max(0, hearts - 1);
+    document.getElementById('arenaStage').classList.add('shake');
+    setTimeout(() => document.getElementById('arenaStage').classList.remove('shake'), 380);
+    fb.className = 'feedback-line bad';
+    fb.textContent = `✖ MISI GAGAL (-1 ❤️): ${failReason}`;
+    if (hearts === 0) {
+      alert('Nyawa Router habis! Nyawa dipulihkan untuk mencoba lagi (skor XP tetap dihitung jujur).');
+      hearts = maxHearts;
+    }
   }
 
-  const lockout = (sc.id === 3 && isBlocked);
-  document.getElementById('lockoutBanner').classList.toggle('show', lockout);
-  testResults[sc.id] = ((isBlocked ? 'block' : 'allow') === sc.expected) ? 'pass' : 'fail';
-
-  const nar = document.getElementById('narrator');
-  if (lockout) {
-    nar.innerHTML = `<b style="color:#dc2626;">WADUH! ADMIN TERKUNCI (LOCKED OUT):</b> Paket PC Admin ditahan di <b>Baris #${matchedIdx} (${escapeHtml(matchedRule.comment || matchedRule.action)})</b> sebelum sempat menyentuh aturan izin Admin! Pindahkan aturan izin Admin ke baris <b>#0</b> dengan tombol <b>↑</b>.`;
-  } else if (testResults[sc.id] === 'pass') {
-    const info = matchedRule ? `Baris #${matchedIdx} (<code>${escapeHtml(matchedRule.comment || matchedRule.action)}</code>)` : 'Default Lolos (tidak ada larangan)';
-    nar.innerHTML = `<b style="color:#059669;">MANTAP, SESUAI HARAPAN!</b> Paket berjalan di jalur <code>${sc.chain}</code> lalu ditangani ${info} → hasilnya <b>${finalAction.toUpperCase()}</b>.`;
-  } else {
-    const why = matchedRule
-      ? `kena saringan Baris #${matchedIdx} (<code>${escapeHtml(matchedRule.comment || matchedRule.action)}</code>)`
-      : `tidak ada aturan yang cocok (coba cek apakah pilihan <code>Chain</code> atau <code>Dst. Address</code> sudah tepat!)`;
-    nar.innerHTML = `<b style="color:#dc2626;">BELUM PAS (${sc.title}):</b> Paket ${why}. Hasilnya <b>${finalAction.toUpperCase()}</b>, padahal seharusnya <b>${sc.expected === 'block' ? 'DIBLOKIR' : 'DIIZINKAN'}</b>.`;
-  }
-
-  await sleep(600);
-  dot.style.transition = 'none';
-  dot.style.display = 'none';
-  isAnimating = false;
-  renderRules();
-  renderTests();
-  updateScore();
+  busy = false;
+  renderPractice();
 }
 
-async function runAllTests() {
-  if (isAnimating) return;
-  const visible = SCENARIOS.filter(s => currentMode === 'C' || s.minMode !== 'C');
-  for (const sc of visible) {
-    await runScenario(sc.id);
-    await sleep(140);
+async function runAllWaves() {
+  for (const w of getVisibleWaves()) {
+    await runWave(w.id);
+    await sleep(120);
   }
 }
 
-function renderRules() {
-  const tbody = document.getElementById('rulesTbody');
+function getVisibleWaves() {
+  return WAVES.filter(w => !w.pengayaanOnly || session?.level === 'Pengayaan');
+}
+
+function renderPractice() {
+  const vis = getVisibleWaves();
+  const cleared = vis.filter(w => waveStatus[w.id] === 'clear').length;
+  document.getElementById('hudHearts').textContent = '❤️'.repeat(hearts) + '🤍'.repeat(maxHearts - hearts) + ` Nyawa: ${hearts}/${maxHearts}`;
+  document.getElementById('hudXp').textContent = `⭐ XP: ${xp}`;
+  document.getElementById('hudClear').textContent = `🎯 Misi: ${cleared}/${vis.length}`;
+  document.getElementById('ruleCount').textContent = rules.length + ' aturan';
+  document.getElementById('rChain').textContent = rules.length ? 'SIAP UJI' : 'KOSONG';
+
+  const list = document.getElementById('ruleList');
   if (!rules.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:16px;">Belum ada aturan. Klik tombol <b>Isi Cepat</b> di atas atau isi form manual.</td></tr>';
-    renderCli();
-    return;
+    list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;border:1px dashed var(--border);border-radius:10px;">Masih kosong! Tambah aturan dari form di atas.</div>';
+  } else {
+    list.innerHTML = rules.map((r, i) => `
+      <div class="rule-item">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <b>#${i}</b>
+          <span class="badge ${r.chain==='input'?'b-in':(r.chain==='forward'?'b-fw':'b-out')}">${r.chain}</span>
+          <span><b>${r.src}</b> → ${TARGET_TXT[r.target]}</span>
+          <span class="badge ${r.action==='accept'?'b-acc':'b-drp'}">${r.action}</span>
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button class="icon-btn" onclick="move(${i},-1)">↑</button>
+          <button class="icon-btn" onclick="move(${i},1)">↓</button>
+          <button class="icon-btn" onclick="del(${i})">✕</button>
+        </div>
+      </div>
+    `).join('');
   }
-  tbody.innerHTML = rules.map((r, i) => {
-    const parts = [];
-    if (r.src !== 'any') parts.push(`dari=${r.src}`);
-    if (r.dst !== 'any') parts.push(`ke=${r.dst}`);
-    if (r.inIf !== 'any') parts.push(`port=${r.inIf}`);
-    if (r.proto !== 'any') parts.push(r.proto);
-    if (r.conn && r.conn !== 'any') parts.push(`state=${r.conn}`);
-    if (r.log) parts.push('log');
-    const chCls = r.chain === 'input' ? 'b-input' : (r.chain === 'forward' ? 'b-forward' : 'b-output');
-    const actCls = r.action === 'accept' ? 'b-accept' : (r.action === 'drop' ? 'b-drop' : 'b-reject');
-    return `<tr class="rule-row ${r.disabled ? 'disabled' : ''}">
-      <td><b>${i}</b></td>
-      <td><span class="badge ${chCls}">${r.chain}</span></td>
-      <td><div>${parts.join(' • ') || '<i>semua</i>'}</div><div style="font-size:10.5px;color:var(--muted);">${escapeHtml(r.comment || '')}</div></td>
-      <td><span class="badge ${actCls}">${r.action}</span></td>
-      <td style="font-family:Consolas;font-weight:700;color:var(--blue);">${r.packets}</td>
-      <td style="white-space:nowrap;">
-        <button class="mini-btn" title="Naikkan" onclick="moveRule(${i},-1)">↑</button>
-        <button class="mini-btn" title="Turunkan" onclick="moveRule(${i},1)">↓</button>
-        <button class="mini-btn" title="Edit" onclick="editRule(${r.id})">✎</button>
-        <button class="mini-btn" title="Nonaktif/Aktif" onclick="toggleRule(${r.id})">${r.disabled ? '▶' : '❚❚'}</button>
-        <button class="mini-btn" title="Hapus" onclick="deleteRule(${r.id})">✕</button>
-      </td>
-    </tr>`;
-  }).join('');
-  renderCli();
-}
 
-function renderTests() {
-  const visible = SCENARIOS.filter(s => currentMode === 'C' || s.minMode !== 'C');
-  document.getElementById('testList').innerHTML = visible.map(sc => {
-    const res = testResults[sc.id];
-    const pill = res === 'pass' ? '<span class="pill pass">✔ OK</span>' : (res === 'fail' ? '<span class="pill fail">✖ BUG</span>' : '<span class="pill">Belum</span>');
-    return `<div class="test-item">
-      <div style="flex:1;"><div class="test-title">${sc.title}</div><div class="test-sub">${sc.meta}</div></div>
-      ${pill}
-      <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="runScenario(${sc.id})">▶ Uji</button>
+  document.getElementById('waveList').innerHTML = vis.map(w => {
+    const st = waveStatus[w.id];
+    const cls = st === 'clear' ? 'clear' : (st === 'fail' ? 'fail' : '');
+    const lbl = st === 'clear' ? '✔ Lulus' : (st === 'fail' ? '✖ Ulangi' : '▶ Uji Misi');
+    return `<div class="wave-card ${cls}">
+      <div><div style="font-weight:800;font-size:12.5px;">${w.title}</div><div style="font-size:11.5px;color:var(--muted);">${w.desc}</div></div>
+      <button class="btn" style="padding:5px 10px;white-space:nowrap;" onclick="runWave(${w.id})">${lbl}</button>
     </div>`;
   }).join('');
-}
 
-function updateScore() {
-  const visible = SCENARIOS.filter(s => currentMode === 'C' || s.minMode !== 'C');
-  const passed = visible.filter(s => testResults[s.id] === 'pass').length;
-  document.getElementById('scoreText').textContent = `${passed} / ${visible.length} Skenario Lulus`;
-  const badge = document.getElementById('scoreBadge');
-  if (passed === visible.length && visible.length > 0) {
-    badge.textContent = '🛡️ LabNet Aman!'; badge.className = 'pill pass';
-  } else if (Object.keys(testResults).length > 0) {
-    badge.textContent = 'Perlu Perbaikan'; badge.className = 'pill fail';
-  } else {
-    badge.textContent = 'Belum Diuji'; badge.className = 'pill';
+  if (cleared === vis.length && vis.length > 0) {
+    document.getElementById('st-praktik').classList.add('done');
   }
-  // Update mission strip
-  document.getElementById('m1').classList.toggle('done', testResults[3] === 'pass');
-  document.getElementById('m2').classList.toggle('done', testResults[2] === 'pass');
-  document.getElementById('m3').classList.toggle('done', testResults[1] === 'pass' && testResults[6] === 'pass');
-  document.getElementById('m4').classList.toggle('done', testResults[4] === 'pass' && testResults[5] === 'pass');
 }
 
-function addLog(topic, msg) {
-  const t = new Date().toTimeString().slice(0, 8);
-  const cls = msg.includes('DROP') || msg.includes('REJECT') ? 'drop' : (msg.includes('ACCEPT') ? 'acc' : '');
-  logs.unshift(`<div class="log-line"><span class="t">[${t}]</span> <b>${topic}</b> <span class="${cls}">${escapeHtml(msg)}</span></div>`);
-  if (logs.length > 35) logs.pop();
-  document.getElementById('logPanel').innerHTML = logs.join('');
+function enterQuiz() {
+  const vis = getVisibleWaves();
+  const cleared = vis.filter(w => waveStatus[w.id] === 'clear').length;
+  const prakScore = Math.round((cleared / vis.length) * 100);
+  logAccess(session.nama, 'siswa', 'SELESAI_PRAKTIK', `Skor Praktik: ${prakScore} (${cleared}/${vis.length} misi)`);
+  goStep('kuis');
 }
 
-function renderCli() {
-  const lines = ['/ip firewall address-list', 'add list=Admin_PC address=192.168.10.2', 'add list=Situs_Terlarang address=103.50.10.99', '', '/ip firewall filter'];
-  rules.forEach(r => {
-    if (r.disabled) return;
-    let c = `add chain=${r.chain}`;
-    if (r.src === 'Admin_PC') c += ' src-address-list=Admin_PC';
-    else if (r.src === 'LAN') c += ' src-address=192.168.10.0/24';
-    else if (r.src === 'Klien') c += ' src-address=192.168.10.10';
-    if (r.dst === 'Situs_Terlarang') c += ' dst-address-list=Situs_Terlarang';
-    else if (r.dst === 'Portal_LMS') c += ' dst-address=103.50.20.10';
-    else if (r.dst === 'Router') c += ' dst-address=192.168.10.1';
-    if (r.inIf !== 'any') c += ` in-interface=${r.inIf}`;
-    if (r.conn && r.conn !== 'any') c += ` connection-state=${r.conn}`;
-    if (r.proto === 'icmp') c += ' protocol=icmp';
-    else if (r.proto === 'tcp:psd') c += ' protocol=tcp psd=21,3s,3,1';
-    else if (r.proto.startsWith('tcp:')) c += ` protocol=tcp dst-port=${r.proto.split(':')[1]}`;
-    c += ` action=${r.action}`;
-    if (r.log) c += ' log=yes';
-    if (r.comment) c += ` comment="${r.comment.replace(/"/g, "'")}"`;
-    lines.push(c);
-  });
-  document.getElementById('cliPanel').textContent = lines.join('\n');
+// ==================== 4. KUIS & 5. HASIL ====================
+function submitQuiz() {
+  const ans = { q1: 'b', q2: 'a', q3: 'b', q4: 'b', q5: 'a' };
+  let right = 0;
+  for (let i = 1; i <= 5; i++) {
+    const sel = document.querySelector(`input[name="q${i}"]:checked`);
+    if (sel && sel.value === ans['q' + i]) right++;
+  }
+  quizCorrect = right;
+  quizScore = right * 20;
+
+  const vis = getVisibleWaves();
+  const cleared = vis.filter(w => waveStatus[w.id] === 'clear').length;
+  const prakScore = Math.round((cleared / vis.length) * 100);
+  const akhir = Math.round((prakScore * 0.5) + (quizScore * 0.5));
+  const ruleStr = rules.map((r, i) => `#${i}[${r.chain}:${r.src}->${r.target}=${r.action}]`).join('; ') || '(Kosong)';
+
+  // Save or update student in DB
+  const existing = db.students.find(s => s.nama.toLowerCase() === session.nama.toLowerCase() && s.kelas.toLowerCase() === session.kelas.toLowerCase());
+  const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
+  if (existing) {
+    Object.assign(existing, { jalur: session.level, skorPraktik: prakScore, skorKuis: quizScore, nilaiAkhir: akhir, xp, rules: ruleStr, updated: nowStr });
+  } else {
+    db.students.unshift({
+      id: Date.now(), nama: session.nama, kelas: session.kelas, jalur: session.level,
+      skorPraktik: prakScore, skorKuis: quizScore, nilaiAkhir: akhir, xp, rules: ruleStr, updated: nowStr
+    });
+  }
+  saveDB();
+  logAccess(session.nama, 'siswa', 'SELESAI_KUIS', `Nilai Akhir: ${akhir} (${session.level})`);
+
+  document.getElementById('st-kuis').classList.add('done');
+  document.getElementById('st-hasil').classList.add('done');
+  goStep('hasil');
 }
 
-function switchSubTab(t) {
-  document.getElementById('tabLogBtn').classList.toggle('btn-primary', t === 'log');
-  document.getElementById('tabCliBtn').classList.toggle('btn-primary', t === 'cli');
-  document.getElementById('logPanel').style.display = t === 'log' ? 'block' : 'none';
-  document.getElementById('cliPanel').style.display = t === 'cli' ? 'block' : 'none';
-}
-function copyCli() {
-  navigator.clipboard?.writeText(document.getElementById('cliPanel').textContent);
-  switchSubTab('cli');
-  document.getElementById('narrator').innerHTML = '<b>CLI Disalin!</b> Silakan tempel ke <i>New Terminal</i> di WinBox pada Router MikroTik fisik.';
+function renderHasil() {
+  const vis = getVisibleWaves();
+  const cleared = vis.filter(w => waveStatus[w.id] === 'clear').length;
+  const prakScore = Math.round((cleared / vis.length) * 100);
+  const akhir = Math.round((prakScore * 0.5) + (quizScore * 0.5));
+  let pred = 'Perlu Bimbingan';
+  if (akhir >= 90) pred = 'Mahir (Sangat Baik)';
+  else if (akhir >= 75) pred = 'Cakap (Tuntas)';
+  else if (akhir >= 60) pred = 'Layak';
+
+  document.getElementById('outNama').textContent = session.nama;
+  document.getElementById('outKelas').textContent = session.kelas;
+  document.getElementById('outJalur').textContent = session.level;
+  document.getElementById('outXp').textContent = xp + ' XP';
+  document.getElementById('outPrak').textContent = prakScore;
+  document.getElementById('outPrakSub').textContent = `${cleared} / ${vis.length} misi lulus`;
+  document.getElementById('outKuis').textContent = quizScore;
+  document.getElementById('outKuisSub').textContent = `${quizCorrect} / 5 benar`;
+  document.getElementById('outAkhir').textContent = akhir;
+  const b = document.getElementById('outPredikat');
+  b.textContent = pred;
+  b.className = 'badge ' + (akhir >= 75 ? 'b-acc' : 'b-drp');
 }
 
-// Quiz Tab 3
-function checkQuiz() {
-  const ans = { q1: 'b', q2: 'a', q3: 'b' };
-  const exp = {
-    q1: 'Betul! Akses WinBox menuju ke IP Router itu sendiri, jadi pakai chain INPUT.',
-    q2: 'Betul! Aturan dibaca dari baris atas ke bawah. Accept Admin wajib di atas Drop.',
-    q3: 'Betul! Gunakan chain FORWARD ditambah target Dst. Address List = Situs_Terlarang.'
+// ==================== GOOGLE SHEETS & CSV ====================
+async function sendToSheet() {
+  const url = db.sheetUrl || DEFAULT_SHEET_URL;
+  const st = document.getElementById('sheetStatus');
+  if (!url) {
+    st.textContent = '⚠️ URL Google Sheet belum diatur oleh Guru (masuk sebagai Guru → Pengaturan Google Sheet).';
+    return;
+  }
+  const vis = getVisibleWaves();
+  const cleared = vis.filter(w => waveStatus[w.id] === 'clear').length;
+  const prakScore = Math.round((cleared / vis.length) * 100);
+  const akhir = Math.round((prakScore * 0.5) + (quizScore * 0.5));
+  const payload = {
+    nama: session.nama, kelas: session.kelas, jalur: session.level,
+    skorPraktik: prakScore, skorKuis: quizScore, nilaiAkhir: akhir,
+    predikat: akhir >= 75 ? 'Tuntas' : 'Belum Tuntas',
+    rules: rules.map((r, i) => `#${i}[${r.chain}:${r.src}->${r.target}=${r.action}]`).join('; ')
   };
-  let score = 0;
-  ['q1', 'q2', 'q3'].forEach((q, idx) => {
-    const sel = document.querySelector(`input[name="${q}"]:checked`);
-    const fb = document.getElementById('fb' + (idx + 1));
-    fb.style.display = 'block';
-    if (sel && sel.value === ans[q]) {
-      score++;
-      fb.style.color = '#059669';
-      fb.textContent = '✔ ' + exp[q];
-    } else {
-      fb.style.color = '#dc2626';
-      fb.textContent = '✖ Kurang tepat — ' + exp[q];
-    }
-  });
-  document.getElementById('quizScore').textContent = `Skor: ${score} / 3`;
-  document.getElementById('quizScore').style.color = score === 3 ? '#059669' : '#d97706';
+  st.textContent = '⏳ Mengirim ke Google Spreadsheet...';
+  try {
+    await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+    st.textContent = '✔ Berhasil dikirim ke Google Spreadsheet!';
+    logAccess(session.nama, 'siswa', 'KIRIM_GSHEET', `Kirim nilai ${akhir}`);
+  } catch (e) {
+    st.textContent = '✖ Gagal koneksi. Gunakan tombol Unduh CSV.';
+  }
 }
 
-function escapeHtml(s) {
-  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function downloadCsv() {
+  const vis = getVisibleWaves();
+  const cleared = vis.filter(w => waveStatus[w.id] === 'clear').length;
+  const prakScore = Math.round((cleared / vis.length) * 100);
+  const akhir = Math.round((prakScore * 0.5) + (quizScore * 0.5));
+  const csv = 'Nama,Kelas,Jalur,Praktik,Kuis,NilaiAkhir\n' + `"${session.nama}","${session.kelas}","${session.level}",${prakScore},${quizScore},${akhir}`;
+  triggerCsv(csv, `Hasil_${session.nama.replace(/\s+/g,'_')}.csv`);
 }
-function renderAll() { renderRules(); renderTests(); updateScore(); }
+
+function triggerCsv(content, filename) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8;' }));
+  a.download = filename;
+  a.click();
+}
+
+// ==================== 6. DASHBOARD GURU ====================
+function renderGuruDashboard() {
+  document.getElementById('guruSheetUrl').value = db.sheetUrl || DEFAULT_SHEET_URL;
+  const total = db.students.length;
+  const tuntas = db.students.filter(s => s.nilaiAkhir >= 75).length;
+  const avg = total ? Math.round(db.students.reduce((a, b) => a + b.nilaiAkhir, 0) / total) : 0;
+  const peng = db.students.filter(s => s.jalur === 'Pengayaan').length;
+
+  document.getElementById('guruStats').innerHTML = `
+    <div class="stat-card"><div class="stat-lbl">Total Siswa</div><div class="stat-val">${total}</div></div>
+    <div class="stat-card"><div class="stat-lbl">Tuntas (≥ 75)</div><div class="stat-val" style="color:var(--green);">${tuntas}</div></div>
+    <div class="stat-card"><div class="stat-lbl">Rata-Rata Nilai</div><div class="stat-val" style="color:var(--blue);">${avg}</div></div>
+    <div class="stat-card"><div class="stat-lbl">Jalur Pengayaan</div><div class="stat-val" style="color:var(--teal);">${peng}</div></div>
+  `;
+  renderGuruTable();
+}
+
+function renderGuruTable() {
+  const fk = document.getElementById('filterKelas').value;
+  const fj = document.getElementById('filterJalur').value;
+  const rows = db.students.filter(s => (fk === 'all' || s.kelas === fk) && (fj === 'all' || s.jalur === fj));
+  document.getElementById('guruTbody').innerHTML = rows.map((s, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td><b>${esc(s.nama)}</b><div style="font-size:11px;color:var(--muted);">${esc(s.rules)}</div></td>
+      <td>${esc(s.kelas)}</td>
+      <td><span class="badge b-fw">${esc(s.jalur)}</span></td>
+      <td>${s.skorPraktik}</td>
+      <td>${s.skorKuis}</td>
+      <td><b>${s.nilaiAkhir}</b></td>
+      <td><span class="badge ${s.nilaiAkhir >= 75 ? 'b-acc' : 'b-drp'}">${s.nilaiAkhir >= 75 ? 'Tuntas' : 'Belum'}</span></td>
+      <td style="font-size:11.5px;color:var(--muted);">${esc(s.updated)}</td>
+    </tr>
+  `).join('');
+}
+
+function toggleSheetSetup() {
+  const b = document.getElementById('sheetSetupBox');
+  b.style.display = b.style.display === 'none' ? 'block' : 'none';
+}
+function saveSheetUrl() {
+  db.sheetUrl = document.getElementById('guruSheetUrl').value.trim();
+  saveDB();
+  logAccess(session.nama, 'guru', 'SET_GSHEET', 'Memperbarui URL Google Sheet');
+  alert('URL Google Spreadsheet berhasil disimpan!');
+}
+function copyGas() {
+  navigator.clipboard?.writeText(document.getElementById('gasCode').textContent);
+  alert('Kode Google Apps Script disalin!');
+}
+function exportAllCsv() {
+  const lines = ['No,Nama,Kelas,Jalur,Praktik,Kuis,NilaiAkhir,Status,Update'];
+  db.students.forEach((s, i) => {
+    lines.push(`${i+1},"${s.nama}","${s.kelas}","${s.jalur}",${s.skorPraktik},${s.skorKuis},${s.nilaiAkhir},"${s.nilaiAkhir>=75?'Tuntas':'Belum'}","${s.updated}"`);
+  });
+  triggerCsv(lines.join('\n'), 'Rekap_Nilai_Firewall_TKJ.csv');
+}
+
+// ==================== 7. DASHBOARD ADMIN ====================
+function renderAdminDashboard() {
+  document.getElementById('adminStats').innerHTML = `
+    <div class="stat-card"><div class="stat-lbl">Total Akun Terdaftar</div><div class="stat-val">${db.users.length}</div></div>
+    <div class="stat-card"><div class="stat-lbl">Total Data Siswa</div><div class="stat-val" style="color:var(--teal);">${db.students.length}</div></div>
+    <div class="stat-card"><div class="stat-lbl">Total Log Akses</div><div class="stat-val" style="color:var(--blue);">${db.accessLogs.length}</div></div>
+    <div class="stat-card"><div class="stat-lbl">Akun Aktif</div><div class="stat-val" style="color:var(--green);">${db.users.filter(u=>u.active).length}</div></div>
+  `;
+
+  document.getElementById('adminLogsBody').innerHTML = db.accessLogs.map(l => `
+    <tr>
+      <td style="font-size:11.5px;color:var(--muted);">${esc(l.time)}</td>
+      <td><b>${esc(l.user)}</b></td>
+      <td><span class="badge ${l.role==='admin'?'b-drp':(l.role==='guru'?'b-in':'b-fw')}">${esc(l.role)}</span></td>
+      <td><code>${esc(l.action)}</code></td>
+      <td style="font-size:12px;">${esc(l.detail)}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('adminUsersBody').innerHTML = db.users.map(u => `
+    <tr>
+      <td><b>${esc(u.username)}</b></td>
+      <td><span class="badge b-fw">${esc(u.role)}</span></td>
+      <td>${u.active ? '<span class="badge b-acc">Aktif</span>' : '<span class="badge b-drp">Nonaktif</span>'}</td>
+      <td>
+        <button class="icon-btn" onclick="toggleUser(${u.id})">${u.active ? 'Matikan' : 'Aktifkan'}</button>
+        ${u.username !== 'admin' ? `<button class="icon-btn" onclick="delUser(${u.id})">✕</button>` : ''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function addUser() {
+  const u = document.getElementById('newUName').value.trim();
+  const p = document.getElementById('newUPass').value.trim();
+  const r = document.getElementById('newURole').value;
+  if (!u || !p) return;
+  db.users.push({ id: Date.now(), username: u, pass: p, role: r, active: true });
+  logAccess(session.nama, 'admin', 'TAMBAH_USER', `Menambah akun ${u} (${r})`);
+  document.getElementById('newUName').value = '';
+  document.getElementById('newUPass').value = '';
+  renderAdminDashboard();
+}
+function toggleUser(id) {
+  const u = db.users.find(x => x.id === id);
+  if (u && u.username !== 'admin') {
+    u.active = !u.active;
+    logAccess(session.nama, 'admin', 'UBAH_AKSES', `${u.username} -> ${u.active ? 'Aktif' : 'Nonaktif'}`);
+    renderAdminDashboard();
+  }
+}
+function delUser(id) {
+  const u = db.users.find(x => x.id === id);
+  db.users = db.users.filter(x => x.id !== id);
+  if (u) logAccess(session.nama, 'admin', 'HAPUS_USER', `Menghapus ${u.username}`);
+  renderAdminDashboard();
+}
+function resetDatabase() {
+  if (!confirm('Reset seluruh database kembali ke data dummy awal?')) return;
+  db = getDefaultDB();
+  logAccess('admin', 'admin', 'RESET_DB', 'Mengembalikan database dummy awal');
+  renderAdminDashboard();
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
 // Init
-setMode('B');
-loadPreset('bug_order');
+populateDummyDropdown();
 </script>
 </body>
 </html>
