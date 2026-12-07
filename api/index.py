@@ -18,9 +18,24 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler
 
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
-SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "") or os.environ.get("SUPABASE_ANON_KEY", "")
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_KEY = (os.environ.get("SUPABASE_SERVICE_KEY", "") or os.environ.get("SUPABASE_ANON_KEY", "")).strip()
 TOKEN_SECRET = (os.environ.get("SESSION_SECRET") or SUPABASE_KEY or "labnet_fallback_secret_2026").encode("utf-8")
+
+
+def key_role_warning() -> str:
+    if SUPABASE_KEY.startswith("sb_publishable_"):
+        return "Env SUPABASE_SERVICE_KEY masih berisi Publishable key (sb_publishable_...). Ganti dengan Secret key (sb_secret_...) atau service_role key dari Supabase -> Settings -> API."
+    if SUPABASE_KEY.startswith("eyJ") and SUPABASE_KEY.count(".") >= 2:
+        try:
+            seg = SUPABASE_KEY.split(".")[1]
+            seg += "=" * (-len(seg) % 4)
+            claims = json.loads(base64.urlsafe_b64decode(seg).decode("utf-8"))
+            if claims.get("role") == "anon":
+                return "Env SUPABASE_SERVICE_KEY masih berisi key 'anon' (public). Ganti dengan key 'service_role' (secret) di Supabase -> Settings -> API."
+        except Exception:
+            pass
+    return ""
 
 
 def hash_pw(pw: str) -> str:
@@ -62,9 +77,11 @@ def sb_req(path: str, method: str = "GET", body=None, prefer: str = None):
     url = f"{SUPABASE_URL}/rest/v1/{path.lstrip('/')}"
     headers = {
         "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}",
         "Content-Type": "application/json",
     }
+    # Secret key baru Supabase (sb_secret_...) tidak memakai header Authorization Bearer
+    if not SUPABASE_KEY.startswith("sb_"):
+        headers["Authorization"] = f"Bearer {SUPABASE_KEY}"
     if prefer:
         headers["Prefer"] = prefer
     data = json.dumps(body).encode("utf-8") if body is not None else None
@@ -170,10 +187,16 @@ class handler(BaseHTTPRequestHandler):
 
         try:
             if path == "/api/health":
+                key_warn = key_role_warning()
+                if key_warn:
+                    return self._send_json(500, {"ok": False, "mode": "error", "error": key_warn})
                 ensure_initial_staff()
                 st_cfg, rows = sb_req("settings?key=eq.class_code&select=value")
                 if st_cfg != 200:
-                    return self._send_json(500, {"ok": False, "mode": "error", "error": f"Koneksi Supabase gagal: {sb_err_msg(rows, st_cfg)}"})
+                    msg = sb_err_msg(rows, st_cfg)
+                    if "permission denied" in msg.lower():
+                        msg += " — Pastikan Env SUPABASE_SERVICE_KEY di Vercel diisi key 'service_role' / Secret key (sb_secret_...), bukan anon/publishable, dan Redeploy Vercel."
+                    return self._send_json(500, {"ok": False, "mode": "error", "error": f"Koneksi Supabase gagal: {msg}"})
                 has_code = bool(rows and isinstance(rows, list) and rows[0].get("value"))
                 return self._send_json(200, {"ok": True, "mode": "supabase", "requireCode": has_code})
 

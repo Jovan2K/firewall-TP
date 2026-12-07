@@ -41,3 +41,8 @@ CREATE TABLE IF NOT EXISTS access_logs (
 
 INSERT INTO settings (key, value) VALUES ('class_code', 'TKJ2026')
 ON CONFLICT (key) DO NOTHING;
+
+-- Pastikan role service_role memiliki izin penuh ke seluruh tabel & sequence
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT ALL PRIVILEGES ON TABLE settings, users, students, access_logs TO service_role;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO service_role;

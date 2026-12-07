@@ -637,40 +637,50 @@ function loadLocalDB() {
 }
 function saveLocalDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
 
+let serviceError = "";
+
 async function detectServiceMode() {
   const badge = document.getElementById("srvBadge");
+  serviceError = "";
   if (location.protocol.startsWith("http")) {
     try {
       const r = await fetch("/api/health", { cache: "no-store" });
-      if (r.ok) {
-        const j = await r.json();
-        if (j.ok && j.mode === "supabase") {
-          serviceMode = "server";
-          badge.textContent = "☁️ Supabase Cloud";
-          badge.style.background = "rgba(16,185,129,0.28)";
-          return;
-        }
-        if (j.ok && j.mode === "server") {
-          serviceMode = "server";
-          badge.textContent = "🟢 Server SQLite";
-          badge.style.background = "rgba(16,185,129,0.28)";
-          return;
-        }
-        if (j.mode === "unconfigured") {
-          serviceMode = "web";
-          badge.textContent = "⚠️ Env Supabase Belum Diisi";
-          badge.style.background = "rgba(245,158,11,0.35)";
-          return;
-        }
-        if (j.mode === "error") {
-          serviceMode = "web";
-          badge.textContent = "❌ Supabase Error";
-          badge.title = j.error || "Koneksi Supabase bermasalah";
-          badge.style.background = "rgba(239,68,68,0.35)";
-          return;
-        }
+      const raw = await r.text();
+      let j = null;
+      try { j = raw ? JSON.parse(raw) : null; } catch (e) { j = null; }
+      if (r.ok && j && j.ok && j.mode === "supabase") {
+        serviceMode = "server";
+        badge.textContent = "☁️ Supabase Cloud";
+        badge.title = "Terhubung ke Supabase Cloud";
+        badge.style.background = "rgba(16,185,129,0.28)";
+        return;
       }
-    } catch (e) {}
+      if (r.ok && j && j.ok && j.mode === "server") {
+        serviceMode = "server";
+        badge.textContent = "🟢 Server SQLite";
+        badge.title = "Terhubung ke server SQLite lokal";
+        badge.style.background = "rgba(16,185,129,0.28)";
+        return;
+      }
+      if (j && j.mode === "unconfigured") {
+        serviceMode = "web";
+        serviceError = j.error || "Env SUPABASE_URL / SUPABASE_SERVICE_KEY belum diisi di Vercel.";
+        badge.textContent = "⚠️ Env Supabase Belum Diisi";
+        badge.title = serviceError;
+        badge.style.background = "rgba(245,158,11,0.35)";
+        return;
+      }
+      if ((j && j.mode === "error") || !r.ok) {
+        serviceMode = "web";
+        serviceError = (j && j.error) ? j.error : `Server API mengembalikan HTTP ${r.status}`;
+        badge.textContent = "❌ Supabase Error";
+        badge.title = serviceError;
+        badge.style.background = "rgba(239,68,68,0.35)";
+        return;
+      }
+    } catch (e) {
+      serviceError = e.message || "Gagal menghubungi /api/health";
+    }
   }
   serviceMode = "web";
   badge.textContent = location.protocol.startsWith("http") ? "🌐 Web Aktif" : "🟡 Mode Offline";
@@ -1109,7 +1119,20 @@ async function renderGuruDashboard() {
   } else {
     if (banner) {
       banner.style.display = "block";
-      banner.innerHTML = "⚠️ <b>Mode Lokal Browser (localStorage):</b> Koneksi ke server/Supabase belum aktif (cek badge di kanan atas). Dashboard ini hanya menampilkan siswa yang mengerjakan dari <b>browser & perangkat ini saja</b>, bukan dari HP/PC siswa lain.";
+      banner.innerHTML = "";
+      const b = document.createElement("b");
+      b.textContent = "⚠️ Mode Lokal Browser (localStorage): ";
+      banner.appendChild(b);
+      banner.appendChild(document.createTextNode("Koneksi ke server/Supabase belum aktif, sehingga dashboard ini hanya menampilkan siswa dari browser & perangkat ini saja."));
+      if (serviceError) {
+        banner.style.borderColor = "#fca5a5";
+        banner.style.background = "#fef2f2";
+        banner.style.color = "#991b1b";
+        const detail = document.createElement("div");
+        detail.style.cssText = "margin-top:6px;font-weight:700;";
+        detail.textContent = "Penyebab: " + serviceError;
+        banner.appendChild(detail);
+      }
     }
     guruStudents = db.students;
     document.getElementById("guruClassCode").value = db.classCode || "";
