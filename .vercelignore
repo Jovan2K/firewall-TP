@@ -1,5 +1,6 @@
 server.py
 start_server.bat
+schema.sql
 *.db
 *.sqlite
 __pycache__/

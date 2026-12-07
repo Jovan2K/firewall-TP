@@ -1,7 +1,12 @@
 """
-LabNet Shield - Local Lab Server (Zero-Dependency Python + SQLite)
-Opsional untuk jaringan lokal lab sekolah (LAN/Wi-Fi tanpa internet).
-Untuk hosting online statis, folder ini sudah siap di Vercel via index.html + assets/.
+LabNet Shield - Production Classroom Server (Python + SQLite, Zero Dummy Data)
+Menyajikan index.html, assets/, dan REST API dengan 1 Portal Login terpadu:
+- POST /api/login        : 1 portal login untuk Admin, Guru, maupun Siswa
+- POST /api/register     : Registrasi akun siswa baru (memerlukan Kode Kelas)
+- POST /api/log          : Catat aktivitas belajar siswa
+- POST /api/student/submit : Simpan hasil praktik & kuis siswa ke tabel students
+- GET  /api/students     : Pantau seluruh siswa (khusus Guru & Admin)
+- GET  /api/admin/overview : Audit seluruh log akses & akun pengguna (khusus Admin)
 """
 
 import hashlib
@@ -17,9 +22,10 @@ from urllib.parse import urlparse
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE_DIR, "labnet_shield.db")
+SCHEMA_PATH = os.path.join(BASE_DIR, "schema.sql")
 PORT = int(os.environ.get("PORT", "8000"))
 
-SESSIONS = {}  # token -> {"username": str, "role": str}
+SESSIONS = {}  # token -> {"username": str, "role": str, "full_name": str, "kelas": str}
 
 
 def hash_pw(pw: str) -> str:
@@ -39,92 +45,23 @@ def get_conn():
 def init_db():
     conn = get_conn()
     cur = conn.cursor()
-    cur.executescript(
-        """
-        CREATE TABLE IF NOT EXISTS settings (
-            key TEXT PRIMARY KEY,
-            value TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE NOT NULL,
-            pass_hash TEXT NOT NULL,
-            role TEXT NOT NULL CHECK(role IN ('admin','guru','siswa')),
-            active INTEGER NOT NULL DEFAULT 1,
-            created_at TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS students (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            nama TEXT NOT NULL,
-            kelas TEXT NOT NULL,
-            jalur TEXT NOT NULL,
-            skor_praktik INTEGER NOT NULL DEFAULT 0,
-            skor_kuis INTEGER NOT NULL DEFAULT 0,
-            nilai_akhir INTEGER NOT NULL DEFAULT 0,
-            xp INTEGER NOT NULL DEFAULT 0,
-            rules TEXT NOT NULL DEFAULT '',
-            is_dummy INTEGER NOT NULL DEFAULT 0,
-            updated_at TEXT NOT NULL,
-            UNIQUE(nama, kelas)
-        );
-        CREATE TABLE IF NOT EXISTS access_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            time TEXT NOT NULL,
-            username TEXT NOT NULL,
-            role TEXT NOT NULL,
-            action TEXT NOT NULL,
-            detail TEXT NOT NULL
-        );
-        """
-    )
+    with open(SCHEMA_PATH, "r", encoding="utf-8") as f:
+        cur.executescript(f.read())
 
     cur.execute("INSERT OR IGNORE INTO settings(key, value) VALUES ('class_code', 'TKJ2026')")
 
+    # Hanya inisialisasi akun pengelola jika tabel users masih kosong (TANPA data dummy siswa!)
     if cur.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         cur.executemany(
-            "INSERT INTO users(username, pass_hash, role, active, created_at) VALUES (?,?,?,?,?)",
+            "INSERT INTO users(username, full_name, kelas, pass_hash, role, active, created_at) VALUES (?,?,?,?,?,?,?)",
             [
-                ("admin", hash_pw("admin123"), "admin", 1, now_str()),
-                ("guru", hash_pw("guru123"), "guru", 1, now_str()),
-                ("andi_tkj1", hash_pw("123456"), "siswa", 1, now_str()),
-                ("siti_tkj1", hash_pw("123456"), "siswa", 1, now_str()),
+                ("admin", "Administrator Sistem", "-", hash_pw("admin123"), "admin", 1, now_str()),
+                ("guru", "Guru Pengampu TKJ", "-", hash_pw("guru123"), "guru", 1, now_str()),
             ],
         )
 
-    if cur.execute("SELECT COUNT(*) FROM students").fetchone()[0] == 0:
-        seed_students(cur)
-
     conn.commit()
     conn.close()
-
-
-def seed_students(cur):
-    dummies = [
-        ("Andi Pratama", "XI TKJ 1", "Pengayaan", 100, 100, 100, 120, "#0[input:Admin->winbox=accept]; #1[input:LAN->winbox=drop]", 1, "07/12/2026 08:15"),
-        ("Siti Rahmawati", "XI TKJ 1", "Reguler", 100, 80, 90, 90, "#0[input:Admin->winbox=accept]; #1[forward:LAN->badweb=drop]", 1, "07/12/2026 08:22"),
-        ("Bagas Saputra", "XI TKJ 1", "Pemula", 67, 80, 74, 60, "#0[input:LAN->ping=drop]", 1, "07/12/2026 08:30"),
-        ("Nadia Kusuma", "XI TKJ 1", "Reguler", 100, 80, 90, 95, "#0[input:Admin->winbox=accept]; #1[input:LAN->winbox=drop]", 1, "07/12/2026 08:40"),
-        ("Rizky Hidayat", "XI TKJ 2", "Pemula", 33, 60, 47, 25, "#0[input:LAN->winbox=drop] (Admin Terkunci)", 1, "07/12/2026 09:05"),
-        ("Dewi Lestari", "XI TKJ 2", "Pengayaan", 100, 100, 100, 130, "#0[input:Admin->winbox=accept]; #4[input:LAN->telnet=drop]", 1, "07/12/2026 09:12"),
-        ("Fajar Nugroho", "XI TKJ 2", "Reguler", 67, 80, 74, 55, "#0[input:Admin->winbox=accept]; #1[input:LAN->ping=drop]", 1, "07/12/2026 09:20"),
-        ("Aulia Putri", "XI TKJ 2", "Pemula", 100, 60, 80, 85, "#0[input:Admin->winbox=accept]; #1[forward:LAN->badweb=drop]", 1, "07/12/2026 09:33"),
-    ]
-    cur.executemany(
-        """INSERT OR IGNORE INTO students
-           (nama, kelas, jalur, skor_praktik, skor_kuis, nilai_akhir, xp, rules, is_dummy, updated_at)
-           VALUES (?,?,?,?,?,?,?,?,?,?)""",
-        dummies,
-    )
-    cur.executemany(
-        "INSERT INTO access_logs(time, username, role, action, detail) VALUES (?,?,?,?,?)",
-        [
-            ("07/12/2026 08:05", "guru", "guru", "LOGIN_GURU", "Memantau kelas XI TKJ 1"),
-            ("07/12/2026 08:15", "Andi Pratama", "siswa", "SELESAI_KUIS", "Nilai Akhir: 100 (Pengayaan)"),
-            ("07/12/2026 08:30", "Bagas Saputra", "siswa", "SELESAI_PRAKTIK", "Skor Praktik: 67 (Pemula)"),
-            ("07/12/2026 09:05", "Rizky Hidayat", "siswa", "SELESAI_KUIS", "Nilai Akhir: 47 (Belum Tuntas)"),
-            ("07/12/2026 09:12", "Dewi Lestari", "siswa", "SELESAI_KUIS", "Nilai Akhir: 100 (Pengayaan)"),
-        ],
-    )
 
 
 def add_log(username: str, role: str, action: str, detail: str):
@@ -162,8 +99,7 @@ class Handler(BaseHTTPRequestHandler):
     def _auth_session(self):
         auth = self.headers.get("Authorization", "")
         if auth.startswith("Bearer "):
-            tok = auth[7:].strip()
-            return SESSIONS.get(tok)
+            return SESSIONS.get(auth[7:].strip())
         return None
 
     def do_OPTIONS(self):
@@ -194,19 +130,18 @@ class Handler(BaseHTTPRequestHandler):
             if not sess or sess["role"] != "admin":
                 return self._send_json(401, {"error": "Unauthorized"})
             conn = get_conn()
-            users = [dict(r) for r in conn.execute("SELECT id, username, role, active, created_at FROM users ORDER BY id ASC").fetchall()]
-            logs = [dict(r) for r in conn.execute("SELECT * FROM access_logs ORDER BY id DESC LIMIT 150").fetchall()]
+            users = [dict(r) for r in conn.execute("SELECT id, username, full_name, kelas, role, active, created_at FROM users ORDER BY id ASC").fetchall()]
+            logs = [dict(r) for r in conn.execute("SELECT * FROM access_logs ORDER BY id DESC LIMIT 200").fetchall()]
             students = [dict(r) for r in conn.execute("SELECT * FROM students ORDER BY id DESC").fetchall()]
-            settings = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM settings").fetchall()}
             conn.close()
-            return self._send_json(200, {"users": users, "logs": logs, "students": students, "settings": settings})
+            return self._send_json(200, {"users": users, "logs": logs, "students": students})
 
         rel = "index.html" if path in ("/", "") else path.lstrip("/")
         target = os.path.abspath(os.path.join(BASE_DIR, rel))
         if os.path.commonpath([BASE_DIR, target]) != BASE_DIR or not os.path.isfile(target):
             self.send_error(404, "Not Found")
             return
-        if os.path.basename(target).endswith((".db", ".py", ".bat")):
+        if os.path.basename(target).endswith((".db", ".py", ".bat", ".sql")):
             self.send_error(403, "Forbidden")
             return
         ctype, _ = mimetypes.guess_type(target)
@@ -226,79 +161,109 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             return self._send_json(400, {"error": "Invalid JSON"})
 
-        if path == "/api/login/staff":
+        # 1 PORTAL LOGIN TUNGGAL (Admin / Guru / Siswa)
+        if path == "/api/login":
             u = str(body.get("username", "")).strip()
             p = str(body.get("password", "")).strip()
-            role = str(body.get("role", "")).strip()
+            if not u or not p:
+                return self._send_json(400, {"error": "Username dan password wajib diisi!"})
             conn = get_conn()
             row = conn.execute(
-                "SELECT id, username, pass_hash, role, active FROM users WHERE username=? AND role=?",
-                (u, role),
+                "SELECT id, username, full_name, kelas, pass_hash, role, active FROM users WHERE username=?",
+                (u,),
             ).fetchone()
             conn.close()
             if not row or not row["active"] or row["pass_hash"] != hash_pw(p):
-                add_log(u or "unknown", role or "unknown", "LOGIN_GAGAL", "Kredensial salah atau akun nonaktif")
+                add_log(u or "unknown", "unknown", "LOGIN_GAGAL", "Username/password salah atau akun nonaktif")
                 return self._send_json(401, {"error": "Username atau password salah!"})
             tok = secrets.token_hex(24)
-            SESSIONS[tok] = {"username": row["username"], "role": row["role"]}
-            add_log(row["username"], row["role"], f"LOGIN_{row['role'].upper()}", "Masuk ke dashboard")
-            return self._send_json(200, {"token": tok, "username": row["username"], "role": row["role"]})
+            SESSIONS[tok] = {
+                "username": row["username"],
+                "role": row["role"],
+                "full_name": row["full_name"] or row["username"],
+                "kelas": row["kelas"] or "-",
+            }
+            add_log(row["username"], row["role"], f"LOGIN_{row['role'].upper()}", "Masuk melalui portal utama")
+            return self._send_json(
+                200,
+                {
+                    "token": tok,
+                    "username": row["username"],
+                    "role": row["role"],
+                    "fullName": row["full_name"] or row["username"],
+                    "kelas": row["kelas"] or "-",
+                },
+            )
 
-        if path == "/api/login/student":
+        # REGISTRASI SISWA NYATA
+        if path == "/api/register":
             nama = str(body.get("nama", "")).strip()
             kelas = str(body.get("kelas", "")).strip()
-            jalur = str(body.get("jalur", "Pemula")).strip()
+            u = str(body.get("username", "")).strip()
+            p = str(body.get("password", "")).strip()
             code = str(body.get("classCode", "")).strip()
-            if not nama or not kelas:
-                return self._send_json(400, {"error": "Nama dan kelas wajib diisi"})
+            if not nama or not kelas or not u or not p:
+                return self._send_json(400, {"error": "Semua kolom wajib diisi!"})
+
             conn = get_conn()
             c_row = conn.execute("SELECT value FROM settings WHERE key='class_code'").fetchone()
-            conn.close()
             expected_code = c_row["value"] if c_row else ""
             if expected_code and code.upper() != expected_code.upper():
-                add_log(nama, "siswa", "LOGIN_GAGAL", f"Kode kelas salah ({code})")
-                return self._send_json(403, {"error": "Kode kelas salah! Minta kode kelas ke guru."})
-            add_log(nama, "siswa", "LOGIN_SISWA", f"Masuk jalur {jalur} ({kelas})")
-            return self._send_json(200, {"ok": True})
+                conn.close()
+                add_log(u, "siswa", "DAFTAR_GAGAL", f"Kode kelas salah ({code})")
+                return self._send_json(403, {"error": "Kode kelas salah! Minta kode kelas kepada guru."})
+
+            if conn.execute("SELECT id FROM users WHERE username=?", (u,)).fetchone():
+                conn.close()
+                return self._send_json(409, {"error": "Username sudah dipakai, gunakan username lain."})
+
+            now = now_str()
+            conn.execute(
+                "INSERT INTO users(username, full_name, kelas, pass_hash, role, active, created_at) VALUES (?,?,?,?,?,?,?)",
+                (u, nama, kelas, hash_pw(p), "siswa", 1, now),
+            )
+            conn.execute(
+                """INSERT INTO students(username, nama, kelas, jalur, skor_praktik, skor_kuis, nilai_akhir, xp, rules, updated_at)
+                   VALUES (?,?,?,'Pemula',0,0,0,0,'Belum mulai praktik',?)""",
+                (u, nama, kelas, now),
+            )
+            conn.commit()
+            conn.close()
+
+            tok = secrets.token_hex(24)
+            SESSIONS[tok] = {"username": u, "role": "siswa", "full_name": nama, "kelas": kelas}
+            add_log(u, "siswa", "DAFTAR_SISWA", f"Akun baru: {nama} ({kelas})")
+            return self._send_json(200, {"token": tok, "username": u, "role": "siswa", "fullName": nama, "kelas": kelas})
+
+        sess = self._auth_session()
+        if not sess:
+            return self._send_json(401, {"error": "Sesi berakhir, silakan login ulang."})
 
         if path == "/api/log":
-            add_log(
-                str(body.get("user", "anon")),
-                str(body.get("role", "siswa")),
-                str(body.get("action", "AKTIVITAS")),
-                str(body.get("detail", "")),
-            )
+            add_log(sess["username"], sess["role"], str(body.get("action", "AKTIVITAS")), str(body.get("detail", "")))
             return self._send_json(200, {"ok": True})
 
-        if path == "/api/student/submit":
-            nama = str(body.get("nama", "")).strip()
-            kelas = str(body.get("kelas", "")).strip()
+        if path == "/api/student/submit" and sess["role"] == "siswa":
             jalur = str(body.get("jalur", "Pemula")).strip()
             sp = int(body.get("skorPraktik", 0))
             sk = int(body.get("skorKuis", 0))
             na = int(body.get("nilaiAkhir", 0))
             xp_val = int(body.get("xp", 0))
             rules_txt = str(body.get("rules", ""))
-            if not nama or not kelas:
-                return self._send_json(400, {"error": "Data siswa tidak lengkap"})
             conn = get_conn()
             conn.execute(
-                """INSERT INTO students(nama, kelas, jalur, skor_praktik, skor_kuis, nilai_akhir, xp, rules, is_dummy, updated_at)
-                   VALUES (?,?,?,?,?,?,?,?,0,?)
-                   ON CONFLICT(nama, kelas) DO UPDATE SET
+                """INSERT INTO students(username, nama, kelas, jalur, skor_praktik, skor_kuis, nilai_akhir, xp, rules, updated_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?)
+                   ON CONFLICT(username) DO UPDATE SET
                      jalur=excluded.jalur, skor_praktik=excluded.skor_praktik,
                      skor_kuis=excluded.skor_kuis, nilai_akhir=excluded.nilai_akhir,
-                     xp=excluded.xp, rules=excluded.rules, is_dummy=0, updated_at=excluded.updated_at""",
-                (nama, kelas, jalur, sp, sk, na, xp_val, rules_txt, now_str()),
+                     xp=excluded.xp, rules=excluded.rules, updated_at=excluded.updated_at""",
+                (sess["username"], sess["full_name"], sess["kelas"], jalur, sp, sk, na, xp_val, rules_txt, now_str()),
             )
             conn.commit()
             conn.close()
-            add_log(nama, "siswa", "SELESAI_KUIS", f"Nilai Akhir: {na} ({jalur})")
+            add_log(sess["username"], "siswa", "SELESAI_KUIS", f"Nilai Akhir: {na} ({jalur})")
             return self._send_json(200, {"ok": True})
-
-        sess = self._auth_session()
-        if not sess:
-            return self._send_json(401, {"error": "Unauthorized"})
 
         if path == "/api/guru/settings" and sess["role"] in ("guru", "admin"):
             conn = get_conn()
@@ -309,26 +274,25 @@ class Handler(BaseHTTPRequestHandler):
             add_log(sess["username"], sess["role"], "UBAH_KODE_KELAS", str(body.get("classCode", "")))
             return self._send_json(200, {"ok": True})
 
-        if path == "/api/guru/clear-dummy" and sess["role"] in ("guru", "admin"):
-            conn = get_conn()
-            conn.execute("DELETE FROM students WHERE is_dummy=1")
-            conn.commit()
-            conn.close()
-            add_log(sess["username"], sess["role"], "HAPUS_DUMMY", "Membersihkan data dummy untuk kelas nyata")
-            return self._send_json(200, {"ok": True})
-
         if path == "/api/admin/users" and sess["role"] == "admin":
             op = body.get("op")
             conn = get_conn()
             if op == "add":
                 u = str(body.get("username", "")).strip()
                 p = str(body.get("password", "")).strip()
+                fn = str(body.get("fullName", u)).strip()
+                kl = str(body.get("kelas", "-")).strip()
                 r = str(body.get("role", "siswa")).strip()
                 if u and p and r in ("admin", "guru", "siswa"):
                     conn.execute(
-                        "INSERT OR REPLACE INTO users(username, pass_hash, role, active, created_at) VALUES (?,?,?,1,?)",
-                        (u, hash_pw(p), r, now_str()),
+                        "INSERT OR REPLACE INTO users(username, full_name, kelas, pass_hash, role, active, created_at) VALUES (?,?,?,?,?,1,?)",
+                        (u, fn, kl, hash_pw(p), r, now_str()),
                     )
+                    if r == "siswa":
+                        conn.execute(
+                            "INSERT OR IGNORE INTO students(username, nama, kelas, jalur, updated_at) VALUES (?,?,?,'Pemula',?)",
+                            (u, fn, kl, now_str()),
+                        )
                     add_log(sess["username"], "admin", "TAMBAH_USER", f"{u} ({r})")
             elif op == "toggle":
                 uid = int(body.get("id", 0))
@@ -341,19 +305,19 @@ class Handler(BaseHTTPRequestHandler):
                 row = conn.execute("SELECT username FROM users WHERE id=?", (uid,)).fetchone()
                 if row and row["username"] != "admin":
                     conn.execute("DELETE FROM users WHERE id=?", (uid,))
+                    conn.execute("DELETE FROM students WHERE username=?", (row["username"],))
                     add_log(sess["username"], "admin", "HAPUS_USER", row["username"])
             conn.commit()
             conn.close()
             return self._send_json(200, {"ok": True})
 
-        if path == "/api/admin/reset-dummy" and sess["role"] == "admin":
+        if path == "/api/admin/clear-data" and sess["role"] == "admin":
             conn = get_conn()
             conn.execute("DELETE FROM students")
             conn.execute("DELETE FROM access_logs")
-            seed_students(conn.cursor())
             conn.commit()
             conn.close()
-            add_log(sess["username"], "admin", "RESET_DB", "Memulihkan database dummy awal")
+            add_log(sess["username"], "admin", "BERSIHKAN_DATA", "Menghapus data nilai siswa & log lama")
             return self._send_json(200, {"ok": True})
 
         return self._send_json(404, {"error": "Endpoint tidak ditemukan"})
@@ -374,7 +338,7 @@ if __name__ == "__main__":
     init_db()
     lan_ip = get_lan_ip()
     print("=" * 60)
-    print("  LABNET SHIELD SERVER AKTIF (MODE LAB LOKAL + SQLITE)")
+    print("  LABNET SHIELD SERVER AKTIF (DATABASE SQLITE NYATA)")
     print(f"  Lokal (PC Guru) : http://localhost:{PORT}")
     print(f"  Jaringan Lab    : http://{lan_ip}:{PORT}")
     print(f"  Database SQLite : {DB_PATH}")

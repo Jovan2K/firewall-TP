@@ -43,7 +43,7 @@
   .brand p { font-size: 11.5px; color: #cbd5e1; }
 
   .stepper {
-    display: flex; flex-wrap: wrap; gap: 4px;
+    display: none; flex-wrap: wrap; gap: 4px;
     background: rgba(15, 23, 42, 0.55); padding: 4px; border-radius: 10px;
   }
   .step-pill {
@@ -60,7 +60,7 @@
     background: rgba(255,255,255,0.14); color: #e2e8f0;
   }
   .user-chip {
-    display: flex; align-items: center; gap: 8px;
+    display: none; align-items: center; gap: 8px;
     background: rgba(255,255,255,0.12); padding: 4px 10px; border-radius: 999px;
     font-size: 12px; font-weight: 700;
   }
@@ -83,7 +83,6 @@
   .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
   .btn-green:hover { background: #047857; }
   .btn-danger { background: #fee2e2; border-color: #fca5a5; color: var(--red); }
-  .btn-amber { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
 
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: 14px;
@@ -99,24 +98,32 @@
   .field { margin-bottom: 11px; }
   .field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
   .field input, .field select {
-    width: 100%; padding: 8px 11px; border: 1px solid var(--border);
+    width: 100%; padding: 9px 11px; border: 1px solid var(--border);
     border-radius: 8px; font-size: 13.5px; background: #fff; outline: none;
   }
   .field input:focus, .field select:focus { border-color: var(--teal); }
 
-  /* 1. Beranda */
-  .home-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; }
+  /* 1. Portal Login Tunggal */
+  .home-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 20px; align-items: stretch; }
   @media (max-width: 900px) { .home-grid { grid-template-columns: 1fr; } }
   .hero-img { width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 12px; }
-  .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
-  .role-tab {
-    border: 1px solid var(--border); background: #f8fafc; padding: 9px; border-radius: 9px;
-    font-weight: 800; font-size: 12.5px; cursor: pointer; text-align: center;
+
+  .auth-switch {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px;
+    background: #f1f5f9; padding: 4px; border-radius: 10px;
   }
-  .role-tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .auth-tab {
+    border: none; background: transparent; padding: 9px; border-radius: 7px;
+    font-weight: 800; font-size: 13px; cursor: pointer; color: var(--muted);
+  }
+  .auth-tab.active { background: var(--navy); color: #fff; }
+
+  /* Pilih Jalur Siswa Setelah Login */
+  .lvl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  @media (max-width: 800px) { .lvl-grid { grid-template-columns: 1fr; } }
   .lvl-card {
-    border: 2px solid var(--border); border-radius: 11px; padding: 10px 13px;
-    cursor: pointer; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border: 2px solid var(--border); border-radius: 12px; padding: 14px;
+    cursor: pointer; background: #fff; transition: 0.15s;
   }
   .lvl-card.selected { border-color: var(--teal); background: #f0fdfa; }
 
@@ -189,11 +196,9 @@
   .feedback-line { border-radius: 9px; padding: 9px 12px; font-weight: 700; font-size: 12.5px; background: #f8fafc; border: 1px solid var(--border); margin-bottom: 10px; }
   .feedback-line.ok { background: #d1fae5; border-color: #34d399; color: #065f46; }
   .feedback-line.bad { background: #fee2e2; border-color: #f87171; color: #991b1b; }
-
   .hint-drawer { display: none; background: #fef3c7; border: 1px solid #fcd34d; color: #78350f; border-radius: 8px; padding: 8px 11px; font-size: 12px; margin-bottom: 10px; }
   .hint-drawer.show { display: block; }
 
-  /* 4. Kuis & 5. Hasil */
   .center-wrap { max-width: 820px; margin: 0 auto; }
   .q-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; margin-bottom: 11px; }
   .q-card h4 { font-size: 14px; margin-bottom: 8px; }
@@ -204,7 +209,6 @@
   .s-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 13px; text-align: center; }
   .s-num { font-size: 27px; font-weight: 900; color: var(--blue); margin: 3px 0; }
 
-  /* Dashboards */
   .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
   @media (max-width: 860px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
   .stat-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
@@ -229,7 +233,7 @@
   </div>
 
   <nav class="stepper" id="studentStepper">
-    <button class="step-pill active" id="st-beranda" onclick="goStep('beranda')">1. 🏠 Beranda</button>
+    <button class="step-pill active" id="st-jalur" onclick="goStep('jalur')">1. 🎯 Jalur</button>
     <button class="step-pill" id="st-materi" onclick="goStep('materi')" disabled>2. 📖 Materi</button>
     <button class="step-pill" id="st-praktik" onclick="goStep('praktik')" disabled>3. 🎮 Praktik</button>
     <button class="step-pill" id="st-kuis" onclick="goStep('kuis')" disabled>4. 📝 Kuis</button>
@@ -238,7 +242,7 @@
 
   <div class="hdr-right">
     <span id="srvBadge" class="srv-pill">🌐 Web Aktif</span>
-    <div id="userChip" class="user-chip" style="display:none;">
+    <div id="userChip" class="user-chip">
       <span id="userChipTxt">User</span>
       <button class="btn" style="padding:3px 8px; font-size:11px;" onclick="logout()">Keluar</button>
     </div>
@@ -246,79 +250,92 @@
 </header>
 
 <div class="wrap">
-  <!-- ==================== 1. BERANDA ==================== -->
-  <section id="page-beranda" class="page active">
+  <!-- ==================== 1. PORTAL LOGIN TUNGGAL ==================== -->
+  <section id="page-portal" class="page active">
     <div class="home-grid">
       <div class="card">
-        <div class="card-head">🛡️ Selamat Datang di LabNet Shield</div>
+        <div class="card-head">🛡️ Portal LabNet Shield</div>
         <div class="card-body">
           <img src="assets/mikrotik_lab.jpg" alt="Ilustrasi MikroTik Lab" class="hero-img">
           <p style="color:var(--muted); line-height:1.55;">
-            Pelajari konsep umum penyaringan paket jaringan, selesaikan misi pertahanan Router MikroTik di arena semi-game, kerjakan kuis evaluasi, dan pantau hasil belajarmu.
+            Satu portal untuk <b>Siswa</b>, <b>Guru</b>, dan <b>Admin</b>. Masuk dengan akun Anda untuk mulai belajar firewall MikroTik, memantau kelas, atau mengelola akses sistem.
           </p>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-head">🔐 Masuk ke Layanan Kelas</div>
+        <div class="card-head">🔐 Portal Masuk Terpadu</div>
         <div class="card-body">
-          <div class="role-tabs">
-            <button class="role-tab active" onclick="switchRoleTab('siswa', this)">🎓 Siswa</button>
-            <button class="role-tab" onclick="switchRoleTab('guru', this)">👨‍🏫 Guru</button>
-            <button class="role-tab" onclick="switchRoleTab('admin', this)">⚙️ Admin</button>
+          <div class="auth-switch">
+            <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuth('login')">🔑 Masuk (Semua Akun)</button>
+            <button class="auth-tab" id="tabRegBtn" onclick="switchAuth('register')">📝 Daftar Siswa Baru</button>
           </div>
 
-          <div id="login-siswa">
-            <div class="field" id="dummyWrap">
-              <label>Pilih Data Dummy (Opsional untuk Uji Coba)</label>
-              <select id="dummySelect" onchange="pickDummyStudent(this.value)">
-                <option value="">-- Siswa Baru (Isi Nama Sendiri) --</option>
-              </select>
+          <!-- FORM LOGIN TUNGGAL -->
+          <form id="loginForm" onsubmit="event.preventDefault(); handlePortalLogin();">
+            <div class="field">
+              <label>Username</label>
+              <input type="text" id="loginUser" placeholder="Masukkan username (Siswa / Guru / Admin)" required>
             </div>
             <div class="field">
-              <label>Nama Lengkap Siswa</label>
-              <input type="text" id="inNama" placeholder="Masukkan nama lengkap">
+              <label>Password</label>
+              <input type="password" id="loginPass" placeholder="Masukkan password" required>
+            </div>
+            <button type="submit" class="btn btn-teal" style="width:100%; padding:12px; font-size:14.5px;">
+              Masuk ke Portal →
+            </button>
+          </form>
+
+          <!-- FORM REGISTRASI SISWA NYATA -->
+          <form id="registerForm" style="display:none;" onsubmit="event.preventDefault(); handleRegisterSiswa();">
+            <div class="field">
+              <label>Nama Lengkap</label>
+              <input type="text" id="regNama" placeholder="Nama lengkap siswa" required>
             </div>
             <div class="field" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <div>
-                <label>Kelas</label>
-                <input type="text" id="inKelas" placeholder="Contoh: XI TKJ 1">
-              </div>
-              <div id="classCodeWrap">
-                <label>Kode Kelas (dari Guru)</label>
-                <input type="text" id="inClassCode" placeholder="Contoh: TKJ2026">
-              </div>
+              <div><label>Kelas</label><input type="text" id="regKelas" placeholder="Contoh: XI TKJ 1" required></div>
+              <div><label>Kode Kelas (dari Guru)</label><input type="text" id="regCode" placeholder="Contoh: TKJ2026"></div>
             </div>
+            <div class="field" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div><label>Buat Username</label><input type="text" id="regUser" placeholder="Contoh: budi_tkj1" required></div>
+              <div><label>Buat Password</label><input type="password" id="regPass" placeholder="Minimal 4 karakter" required></div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:14.5px;">
+              Daftar &amp; Mulai Belajar →
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            <label style="display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">Pilih Jalur Tantangan:</label>
+  <!-- ==================== 1B. PILIH JALUR SISWA ==================== -->
+  <section id="page-jalur" class="page">
+    <div class="center-wrap">
+      <div class="card">
+        <div class="card-head">🎯 Halo, <span id="welcomeName">Siswa</span>! Pilih Jalur Tantanganmu</div>
+        <div class="card-body">
+          <p style="color:var(--muted);">Pilih tingkat tantangan sebelum membaca materi dan memulai semi-game Firewall MikroTik:</p>
+          <div class="lvl-grid">
             <div class="lvl-card selected" data-lvl="Pemula" onclick="pickLevel('Pemula', this)">
-              <div><b>🟡 Pemula</b><div style="font-size:12px;color:var(--muted);">3 Nyawa ❤️ + Petunjuk Umum + 3 Misi</div></div>
-              <span class="badge" style="background:#fef3c7;color:#92400e;">Pemula</span>
+              <span class="badge" style="background:#fef3c7;color:#92400e;">🟡 Pemula</span>
+              <h3 style="margin:8px 0 4px;">Jalur Pemula</h3>
+              <p style="font-size:12.5px;color:var(--muted);">3 Nyawa ❤️ + Fitur Petunjuk Umum + 3 Misi pertahanan jaringan.</p>
             </div>
             <div class="lvl-card" data-lvl="Reguler" onclick="pickLevel('Reguler', this)">
-              <div><b>🔵 Reguler</b><div style="font-size:12px;color:var(--muted);">3 Nyawa ❤️ + Tanpa Petunjuk + 3 Misi</div></div>
-              <span class="badge b-fw">Reguler</span>
+              <span class="badge b-fw">🔵 Reguler</span>
+              <h3 style="margin:8px 0 4px;">Jalur Reguler</h3>
+              <p style="font-size:12.5px;color:var(--muted);">3 Nyawa ❤️ + Tanpa Petunjuk + 3 Misi pertahanan jaringan.</p>
             </div>
             <div class="lvl-card" data-lvl="Pengayaan" onclick="pickLevel('Pengayaan', this)">
-              <div><b>🟢 Pengayaan</b><div style="font-size:12px;color:var(--muted);">2 Nyawa ❤️ + Ekstra Misi Telnet (4 Misi)</div></div>
-              <span class="badge b-acc">Pengayaan</span>
+              <span class="badge b-acc">🟢 Pengayaan</span>
+              <h3 style="margin:8px 0 4px;">Jalur Pengayaan</h3>
+              <p style="font-size:12.5px;color:var(--muted);">2 Nyawa ❤️ + Ekstra Misi Telnet Port 23 (Total 4 Misi).</p>
             </div>
-
-            <button class="btn btn-teal" style="width:100%; padding:11px; font-size:14.5px; margin-top:6px;" onclick="loginSiswa()">
-              Masuk &amp; Mulai Belajar →
-            </button>
           </div>
-
-          <div id="login-guru" style="display:none;">
-            <div class="field"><label>Username Guru</label><input type="text" id="gUser" placeholder="Username guru"></div>
-            <div class="field"><label>Password</label><input type="password" id="gPass" placeholder="Password"></div>
-            <button class="btn btn-primary" style="width:100%; padding:11px;" onclick="loginStaff('guru')">Masuk Dashboard Guru →</button>
-          </div>
-
-          <div id="login-admin" style="display:none;">
-            <div class="field"><label>Username Admin</label><input type="text" id="aUser" placeholder="Username admin"></div>
-            <div class="field"><label>Password</label><input type="password" id="aPass" placeholder="Password"></div>
-            <button class="btn btn-primary" style="width:100%; padding:11px; background:var(--navy); border-color:var(--navy);" onclick="loginStaff('admin')">Masuk Dashboard Admin →</button>
+          <div class="nav-footer">
+            <span></span>
+            <button class="btn btn-teal" style="padding:11px 22px; font-size:14.5px;" onclick="startMateri()">Lanjut ke Materi Umum →</button>
           </div>
         </div>
       </div>
@@ -360,7 +377,7 @@
     </div>
 
     <div class="nav-footer">
-      <button class="btn" onclick="goStep('beranda')">← Beranda</button>
+      <button class="btn" onclick="goStep('jalur')">← Pilih Jalur</button>
       <button class="btn btn-teal" style="padding:11px 22px; font-size:14.5px;" onclick="enterPractice()">Mulai Semi-Game Praktik →</button>
     </div>
   </section>
@@ -478,8 +495,8 @@
 
           <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:11px; padding:12px 15px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
             <div>
-              <b style="color:#166534;">✔ Nilai Tersimpan Otomatis di Database!</b>
-              <div style="font-size:12px; color:#15803d;">Guru dapat langsung memantau hasilmu dari Dashboard Guru atau ekspor bukti CSV.</div>
+              <b style="color:#166534;">✔ Nilai Tersimpan ke Database!</b>
+              <div style="font-size:12px; color:#15803d;">Guru dapat langsung memantau hasilmu dari Dashboard Guru.</div>
             </div>
             <button class="btn btn-green" onclick="downloadCsv()">💾 Unduh Bukti Nilai (.csv)</button>
           </div>
@@ -497,19 +514,18 @@
   <section id="page-guru" class="page">
     <div class="card">
       <div class="card-head">
-        <span>👨‍🏫 Dashboard Guru — Pemantauan Hasil Belajar Siswa</span>
+        <span>👨‍🏫 Dashboard Guru — Pemantauan Siswa Real-Time</span>
         <div style="display:flex; gap:7px; flex-wrap:wrap;">
           <button class="btn" onclick="renderGuruDashboard()">🔄 Refresh</button>
           <button class="btn btn-green" onclick="exportAllCsv()">💾 Ekspor Rekap CSV</button>
-          <button class="btn btn-amber" onclick="clearDummyOnly()">🧹 Bersihkan Data Dummy</button>
-          <button class="btn" onclick="toggleKodeBox()">🔑 Kode Kelas</button>
+          <button class="btn" onclick="toggleKodeBox()">🔑 Atur Kode Kelas</button>
         </div>
       </div>
       <div class="card-body">
         <div id="kodeBox" style="display:none; background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:14px;">
           <div style="display:flex; gap:8px; align-items:end; flex-wrap:wrap;">
             <div style="flex:1; min-width:220px;">
-              <label style="font-size:11.5px;font-weight:700;">Kode Masuk Kelas (kosongkan jika bebas tanpa kode)</label>
+              <label style="font-size:11.5px;font-weight:700;">Kode Masuk Pendaftaran Siswa (kosongkan jika bebas tanpa kode)</label>
               <input type="text" id="guruClassCode" placeholder="TKJ2026" style="width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:7px;">
             </div>
             <button class="btn btn-primary" onclick="saveGuruSettings()">Simpan Kode</button>
@@ -552,7 +568,7 @@
           <span>📜 Log Keseluruhan Akses Sistem</span>
           <div style="display:flex; gap:6px;">
             <button class="btn" style="padding:4px 9px; font-size:11px;" onclick="renderAdminDashboard()">🔄 Refresh</button>
-            <button class="btn btn-danger" style="padding:4px 9px; font-size:11px;" onclick="resetDatabase()">↺ Reset Dummy</button>
+            <button class="btn btn-danger" style="padding:4px 9px; font-size:11px;" onclick="clearRealData()">🗑️ Bersihkan Nilai &amp; Log</button>
           </div>
         </div>
         <div class="card-body">
@@ -568,15 +584,19 @@
       <div class="card">
         <div class="card-head">👥 Kelola Akun Pengguna</div>
         <div class="card-body">
-          <div style="display:grid; grid-template-columns:1fr 1fr 0.9fr auto; gap:6px; margin-bottom:10px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
             <input type="text" id="newUName" placeholder="Username" style="padding:6px 8px; border:1px solid var(--border); border-radius:7px;">
             <input type="text" id="newUPass" placeholder="Password" style="padding:6px 8px; border:1px solid var(--border); border-radius:7px;">
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 0.8fr 0.8fr auto; gap:6px; margin-bottom:10px;">
+            <input type="text" id="newUFull" placeholder="Nama Lengkap" style="padding:6px 8px; border:1px solid var(--border); border-radius:7px;">
+            <input type="text" id="newUKelas" placeholder="Kelas" style="padding:6px 8px; border:1px solid var(--border); border-radius:7px;">
             <select id="newURole" style="padding:6px 8px; border:1px solid var(--border); border-radius:7px;"><option value="siswa">Siswa</option><option value="guru">Guru</option><option value="admin">Admin</option></select>
             <button class="btn btn-primary" onclick="addUser()">+</button>
           </div>
           <div class="tbl-wrap">
             <table>
-              <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+              <thead><tr><th>User</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
               <tbody id="adminUsersBody"></tbody>
             </table>
           </div>
@@ -587,36 +607,21 @@
 </div>
 
 <script>
-const DB_KEY = "labnet_shield_db_v3";
+const DB_KEY = "labnet_shield_real_db_v1";
 
 let serviceMode = "web"; // "server" (SQLite via server.py) or "web" (Vercel/Browser DB)
 let authToken = "";
 
-function getDefaultDB() {
+// Database awal TANPA data dummy siswa/log — hanya akun pengelola sistem
+function getCleanInitialDB() {
   return {
     classCode: "TKJ2026",
     users: [
-      { id: 1, username: "admin", pass: "admin123", role: "admin", active: true },
-      { id: 2, username: "guru", pass: "guru123", role: "guru", active: true },
-      { id: 3, username: "andi_tkj1", pass: "123456", role: "siswa", active: true },
-      { id: 4, username: "siti_tkj1", pass: "123456", role: "siswa", active: true }
+      { id: 1, username: "admin", full_name: "Administrator Sistem", kelas: "-", pass: "admin123", role: "admin", active: true },
+      { id: 2, username: "guru", full_name: "Guru Pengampu TKJ", kelas: "-", pass: "guru123", role: "guru", active: true }
     ],
-    students: [
-      { id: 101, nama: "Andi Pratama", kelas: "XI TKJ 1", jalur: "Pengayaan", skor_praktik: 100, skor_kuis: 100, nilai_akhir: 100, xp: 120, rules: "#0[input:Admin->winbox=accept]; #1[input:LAN->winbox=drop]", is_dummy: 1, updated_at: "07/12/2026 08:15" },
-      { id: 102, nama: "Siti Rahmawati", kelas: "XI TKJ 1", jalur: "Reguler", skor_praktik: 100, skor_kuis: 80, nilai_akhir: 90, xp: 90, rules: "#0[input:Admin->winbox=accept]; #1[forward:LAN->badweb=drop]", is_dummy: 1, updated_at: "07/12/2026 08:22" },
-      { id: 103, nama: "Bagas Saputra", kelas: "XI TKJ 1", jalur: "Pemula", skor_praktik: 67, skor_kuis: 80, nilai_akhir: 74, xp: 60, rules: "#0[input:LAN->ping=drop]", is_dummy: 1, updated_at: "07/12/2026 08:30" },
-      { id: 104, nama: "Nadia Kusuma", kelas: "XI TKJ 1", jalur: "Reguler", skor_praktik: 100, skor_kuis: 80, nilai_akhir: 90, xp: 95, rules: "#0[input:Admin->winbox=accept]; #1[input:LAN->winbox=drop]", is_dummy: 1, updated_at: "07/12/2026 08:40" },
-      { id: 105, nama: "Rizky Hidayat", kelas: "XI TKJ 2", jalur: "Pemula", skor_praktik: 33, skor_kuis: 60, nilai_akhir: 47, xp: 25, rules: "#0[input:LAN->winbox=drop] (Admin Terkunci)", is_dummy: 1, updated_at: "07/12/2026 09:05" },
-      { id: 106, nama: "Dewi Lestari", kelas: "XI TKJ 2", jalur: "Pengayaan", skor_praktik: 100, skor_kuis: 100, nilai_akhir: 100, xp: 130, rules: "#0[input:Admin->winbox=accept]; #4[input:LAN->telnet=drop]", is_dummy: 1, updated_at: "07/12/2026 09:12" },
-      { id: 107, nama: "Fajar Nugroho", kelas: "XI TKJ 2", jalur: "Reguler", skor_praktik: 67, skor_kuis: 80, nilai_akhir: 74, xp: 55, rules: "#0[input:Admin->winbox=accept]; #1[input:LAN->ping=drop]", is_dummy: 1, updated_at: "07/12/2026 09:20" },
-      { id: 108, nama: "Aulia Putri", kelas: "XI TKJ 2", jalur: "Pemula", skor_praktik: 100, skor_kuis: 60, nilai_akhir: 80, xp: 85, rules: "#0[input:Admin->winbox=accept]; #1[forward:LAN->badweb=drop]", is_dummy: 1, updated_at: "07/12/2026 09:33" }
-    ],
-    accessLogs: [
-      { time: "07/12/2026 08:05", username: "guru", role: "guru", action: "LOGIN_GURU", detail: "Memantau kelas XI TKJ 1" },
-      { time: "07/12/2026 08:15", username: "Andi Pratama", role: "siswa", action: "SELESAI_KUIS", detail: "Nilai Akhir: 100 (Pengayaan)" },
-      { time: "07/12/2026 08:30", username: "Bagas Saputra", role: "siswa", action: "SELESAI_PRAKTIK", detail: "Skor Praktik: 67 (Pemula)" },
-      { time: "07/12/2026 09:05", username: "Rizky Hidayat", role: "siswa", action: "SELESAI_KUIS", detail: "Nilai Akhir: 47 (Belum Tuntas)" }
-    ]
+    students: [],
+    accessLogs: []
   };
 }
 
@@ -626,7 +631,7 @@ function loadLocalDB() {
     const raw = localStorage.getItem(DB_KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) {}
-  const fresh = getDefaultDB();
+  const fresh = getCleanInitialDB();
   localStorage.setItem(DB_KEY, JSON.stringify(fresh));
   return fresh;
 }
@@ -642,7 +647,7 @@ async function detectServiceMode() {
         const j = await r.json();
         if (j.ok && j.mode === "server") {
           serviceMode = "server";
-          badge.textContent = "🟢 Server Lab SQLite";
+          badge.textContent = "🟢 Server SQLite";
           badge.style.background = "rgba(16,185,129,0.28)";
           return;
         }
@@ -663,41 +668,117 @@ async function apiPost(endpoint, payload) {
 
 async function logEvent(user, role, action, detail) {
   if (serviceMode === "server") {
-    try { await apiPost("/api/log", { user, role, action, detail }); } catch (e) {}
+    try { await apiPost("/api/log", { action, detail }); } catch (e) {}
     return;
   }
   db.accessLogs.unshift({ time: new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" }), username: user, role, action, detail });
-  if (db.accessLogs.length > 100) db.accessLogs.pop();
+  if (db.accessLogs.length > 200) db.accessLogs.pop();
   saveLocalDB();
 }
 
-// ==================== SESSION & LOGIN ====================
+// ==================== 1 PORTAL LOGIN & REGISTER ====================
 let session = null;
 let rules = [];
 let hearts = 3, maxHearts = 3, xp = 0, waveStatus = {}, busy = false, quizScore = 0, quizCorrect = 0;
 let chosenLevel = "Pemula";
 
-function populateDummyDropdown() {
-  const sel = document.getElementById("dummySelect");
-  sel.innerHTML = '<option value="">-- Siswa Baru (Isi Nama Sendiri) --</option>' +
-    db.students.filter(s => s.is_dummy).map(s => `<option value="${s.id}">${s.nama} (${s.kelas} • ${s.jalur})</option>`).join("");
+function switchAuth(mode) {
+  document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
+  document.getElementById("tabRegBtn").classList.toggle("active", mode === "register");
+  document.getElementById("loginForm").style.display = (mode === "login") ? "block" : "none";
+  document.getElementById("registerForm").style.display = (mode === "register") ? "block" : "none";
 }
-function pickDummyStudent(id) {
-  if (!id) { document.getElementById("inNama").value = ""; document.getElementById("inKelas").value = ""; return; }
-  const s = db.students.find(x => String(x.id) === String(id));
-  if (s) {
-    document.getElementById("inNama").value = s.nama;
-    document.getElementById("inKelas").value = s.kelas;
-    document.getElementById("inClassCode").value = db.classCode || "TKJ2026";
-    const card = document.querySelector(`.lvl-card[data-lvl="${s.jalur}"]`);
-    if (card) pickLevel(s.jalur, card);
+
+async function handlePortalLogin() {
+  const u = document.getElementById("loginUser").value.trim();
+  const p = document.getElementById("loginPass").value.trim();
+  if (!u || !p) return;
+
+  if (serviceMode === "server") {
+    const res = await apiPost("/api/login", { username: u, password: p });
+    if (res.status !== 200) { alert(res.data.error || "Username atau password salah!"); return; }
+    authToken = res.data.token;
+    session = { role: res.data.role, username: res.data.username, nama: res.data.fullName, kelas: res.data.kelas, level: "Pemula" };
+  } else {
+    const found = db.users.find(x => x.username === u && x.pass === p && x.active);
+    if (!found) {
+      logEvent(u, "unknown", "LOGIN_GAGAL", "Username/password salah atau akun nonaktif");
+      alert("Username atau password salah!");
+      return;
+    }
+    session = { role: found.role, username: found.username, nama: found.full_name || found.username, kelas: found.kelas || "-", level: "Pemula" };
+    logEvent(found.username, found.role, `LOGIN_${found.role.toUpperCase()}`, "Masuk melalui portal utama");
+  }
+  enterPortalByRole();
+}
+
+async function handleRegisterSiswa() {
+  const nama = document.getElementById("regNama").value.trim();
+  const kelas = document.getElementById("regKelas").value.trim();
+  const code = document.getElementById("regCode").value.trim();
+  const u = document.getElementById("regUser").value.trim();
+  const p = document.getElementById("regPass").value.trim();
+  if (!nama || !kelas || !u || !p) return;
+
+  if (serviceMode === "server") {
+    const res = await apiPost("/api/register", { nama, kelas, username: u, password: p, classCode: code });
+    if (res.status !== 200) { alert(res.data.error || "Gagal mendaftar"); return; }
+    authToken = res.data.token;
+    session = { role: "siswa", username: res.data.username, nama: res.data.fullName, kelas: res.data.kelas, level: "Pemula" };
+  } else {
+    if (db.classCode && code.toUpperCase() !== db.classCode.toUpperCase()) {
+      logEvent(u, "siswa", "DAFTAR_GAGAL", `Kode kelas salah (${code})`);
+      alert("Kode kelas salah! Minta kode kelas kepada guru.");
+      return;
+    }
+    if (db.users.some(x => x.username === u)) {
+      alert("Username sudah dipakai, gunakan username lain.");
+      return;
+    }
+    const nowStr = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
+    db.users.push({ id: Date.now(), username: u, full_name: nama, kelas, pass: p, role: "siswa", active: true });
+    db.students.unshift({ id: Date.now(), username: u, nama, kelas, jalur: "Pemula", skor_praktik: 0, skor_kuis: 0, nilai_akhir: 0, xp: 0, rules: "Belum mulai praktik", updated_at: nowStr });
+    saveLocalDB();
+    logEvent(u, "siswa", "DAFTAR_SISWA", `Akun baru: ${nama} (${kelas})`);
+    session = { role: "siswa", username: u, nama, kelas, level: "Pemula" };
+  }
+  enterPortalByRole();
+}
+
+function enterPortalByRole() {
+  document.getElementById("userChip").style.display = "flex";
+  document.getElementById("userChipTxt").textContent = `${session.role.toUpperCase()}: ${session.nama}`;
+  if (session.role === "siswa") {
+    rules = []; waveStatus = {}; xp = 0; quizScore = 0; quizCorrect = 0;
+    document.getElementById("welcomeName").textContent = session.nama;
+    document.getElementById("studentStepper").style.display = "flex";
+    document.querySelectorAll(".step-pill").forEach(p => { p.classList.remove("done", "active"); if (p.id !== "st-jalur") p.disabled = true; });
+    document.getElementById("st-jalur").classList.add("active");
+    showPage("jalur");
+  } else if (session.role === "guru") {
+    document.getElementById("studentStepper").style.display = "none";
+    showPage("guru");
+    renderGuruDashboard();
+  } else {
+    document.getElementById("studentStepper").style.display = "none";
+    showPage("admin");
+    renderAdminDashboard();
   }
 }
 
-function switchRoleTab(role, btn) {
-  document.querySelectorAll(".role-tab").forEach(t => t.classList.remove("active"));
-  btn.classList.add("active");
-  ["siswa", "guru", "admin"].forEach(r => document.getElementById("login-" + r).style.display = (r === role) ? "block" : "none");
+function logout() {
+  if (session) logEvent(session.username, session.role, "LOGOUT", "Keluar sesi");
+  session = null;
+  authToken = "";
+  document.getElementById("userChip").style.display = "none";
+  document.getElementById("studentStepper").style.display = "none";
+  document.getElementById("loginPass").value = "";
+  showPage("portal");
+}
+
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page-" + name).classList.add("active");
 }
 
 function pickLevel(lvl, el) {
@@ -706,90 +787,21 @@ function pickLevel(lvl, el) {
   el.classList.add("selected");
 }
 
-async function loginSiswa() {
-  const nama = document.getElementById("inNama").value.trim();
-  const kelas = document.getElementById("inKelas").value.trim();
-  const code = document.getElementById("inClassCode").value.trim();
-  if (!nama || !kelas) { alert("Isi Nama Lengkap dan Kelas terlebih dahulu!"); return; }
-
-  if (serviceMode === "server") {
-    const res = await apiPost("/api/login/student", { nama, kelas, jalur: chosenLevel, classCode: code });
-    if (res.status !== 200) { alert(res.data.error || "Gagal masuk"); return; }
-  } else {
-    if (db.classCode && code.toUpperCase() !== db.classCode.toUpperCase()) {
-      logEvent(nama, "siswa", "LOGIN_GAGAL", `Kode kelas salah (${code})`);
-      alert("Kode kelas salah! Minta kode kelas kepada guru.");
-      return;
-    }
-    logEvent(nama, "siswa", "LOGIN_SISWA", `Masuk jalur ${chosenLevel} (${kelas})`);
-  }
-
-  session = { role: "siswa", nama, kelas, level: chosenLevel };
-  rules = []; waveStatus = {}; xp = 0; quizScore = 0; quizCorrect = 0;
+function startMateri() {
+  session.level = chosenLevel;
   maxHearts = (chosenLevel === "Pengayaan") ? 2 : 3;
   hearts = maxHearts;
-
-  document.getElementById("studentStepper").style.display = "flex";
+  document.getElementById("st-jalur").classList.add("done");
   ["materi", "praktik", "kuis", "hasil"].forEach(id => document.getElementById("st-" + id).disabled = false);
-  document.getElementById("st-beranda").classList.add("done");
-  updateUserChip(`${nama} (${chosenLevel})`);
   goStep("materi");
 }
 
-async function loginStaff(role) {
-  const u = document.getElementById(role === "guru" ? "gUser" : "aUser").value.trim();
-  const p = document.getElementById(role === "guru" ? "gPass" : "aPass").value.trim();
-
-  if (serviceMode === "server") {
-    const res = await apiPost("/api/login/staff", { username: u, password: p, role });
-    if (res.status !== 200) { alert(res.data.error || "Username atau password salah!"); return; }
-    authToken = res.data.token;
-    session = { role: res.data.role, nama: res.data.username };
-  } else {
-    const found = db.users.find(x => x.username === u && x.pass === p && x.role === role && x.active);
-    if (!found) {
-      logEvent(u || "unknown", role, "LOGIN_GAGAL", "Kredensial salah atau akun nonaktif");
-      alert("Username atau password salah!");
-      return;
-    }
-    session = { role, nama: found.username };
-    logEvent(found.username, role, role === "guru" ? "LOGIN_GURU" : "LOGIN_ADMIN", "Masuk dashboard");
-  }
-
-  document.getElementById("studentStepper").style.display = "none";
-  updateUserChip(`${role.toUpperCase()}: ${session.nama}`);
-  showPage(role);
-  if (role === "guru") renderGuruDashboard();
-  else renderAdminDashboard();
-}
-
-function updateUserChip(txt) {
-  document.getElementById("userChip").style.display = "flex";
-  document.getElementById("userChipTxt").textContent = txt;
-}
-
-function logout() {
-  if (session) logEvent(session.nama, session.role, "LOGOUT", "Keluar sesi");
-  session = null;
-  authToken = "";
-  document.getElementById("userChip").style.display = "none";
-  document.getElementById("studentStepper").style.display = "flex";
-  document.querySelectorAll(".step-pill").forEach(p => { p.classList.remove("done", "active"); if (p.id !== "st-beranda") p.disabled = true; });
-  document.getElementById("st-beranda").classList.add("active");
-  populateDummyDropdown();
-  showPage("beranda");
-}
-
-function showPage(name) {
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  document.getElementById("page-" + name).classList.add("active");
-}
 function goStep(step) {
   if (!session || session.role !== "siswa") return;
   document.querySelectorAll(".step-pill").forEach(p => p.classList.remove("active"));
   document.getElementById("st-" + step).classList.add("active");
   showPage(step);
-  if (step === "materi") logEvent(session.nama, "siswa", "BUKA_MATERI", "Membaca materi umum");
+  if (step === "materi") logEvent(session.username, "siswa", "BUKA_MATERI", `Jalur ${session.level}`);
   if (step === "hasil") renderHasil();
 }
 
@@ -923,7 +935,7 @@ function enterQuiz() {
   const vis = getVisibleWaves();
   const cleared = vis.filter(w => waveStatus[w.id] === "clear").length;
   const prakScore = Math.round((cleared / vis.length) * 100);
-  logEvent(session.nama, "siswa", "SELESAI_PRAKTIK", `Skor Praktik: ${prakScore} (${cleared}/${vis.length})`);
+  logEvent(session.username, "siswa", "SELESAI_PRAKTIK", `Skor Praktik: ${prakScore} (${cleared}/${vis.length})`);
   goStep("kuis");
 }
 
@@ -945,14 +957,14 @@ async function submitQuiz() {
   const ruleStr = rules.map((r, i) => `#${i}[${r.chain}:${r.src}->${r.target}=${r.action}]`).join("; ") || "(Kosong)";
 
   if (serviceMode === "server") {
-    await apiPost("/api/student/submit", { nama: session.nama, kelas: session.kelas, jalur: session.level, skorPraktik: prakScore, skorKuis: quizScore, nilaiAkhir: akhir, xp, rules: ruleStr });
+    await apiPost("/api/student/submit", { jalur: session.level, skorPraktik: prakScore, skorKuis: quizScore, nilaiAkhir: akhir, xp, rules: ruleStr });
   } else {
     const nowStr = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
-    const existing = db.students.find(s => s.nama.toLowerCase() === session.nama.toLowerCase() && s.kelas.toLowerCase() === session.kelas.toLowerCase());
-    if (existing) Object.assign(existing, { jalur: session.level, skor_praktik: prakScore, skor_kuis: quizScore, nilai_akhir: akhir, xp, rules: ruleStr, is_dummy: 0, updated_at: nowStr });
-    else db.students.unshift({ id: Date.now(), nama: session.nama, kelas: session.kelas, jalur: session.level, skor_praktik: prakScore, skor_kuis: quizScore, nilai_akhir: akhir, xp, rules: ruleStr, is_dummy: 0, updated_at: nowStr });
+    const existing = db.students.find(s => s.username === session.username);
+    if (existing) Object.assign(existing, { jalur: session.level, skor_praktik: prakScore, skor_kuis: quizScore, nilai_akhir: akhir, xp, rules: ruleStr, updated_at: nowStr });
+    else db.students.unshift({ id: Date.now(), username: session.username, nama: session.nama, kelas: session.kelas, jalur: session.level, skor_praktik: prakScore, skor_kuis: quizScore, nilai_akhir: akhir, xp, rules: ruleStr, updated_at: nowStr });
     saveLocalDB();
-    logEvent(session.nama, "siswa", "SELESAI_KUIS", `Nilai Akhir: ${akhir} (${session.level})`);
+    logEvent(session.username, "siswa", "SELESAI_KUIS", `Nilai Akhir: ${akhir} (${session.level})`);
   }
 
   document.getElementById("st-kuis").classList.add("done");
@@ -988,7 +1000,7 @@ function downloadCsv() {
   const cleared = vis.filter(w => waveStatus[w.id] === "clear").length;
   const prakScore = Math.round((cleared / vis.length) * 100);
   const akhir = Math.round((prakScore * 0.5) + (quizScore * 0.5));
-  triggerCsv(`Nama,Kelas,Jalur,Praktik,Kuis,NilaiAkhir\n"${session.nama}","${session.kelas}","${session.level}",${prakScore},${quizScore},${akhir}`, `Hasil_${session.nama.replace(/\s+/g,"_")}.csv`);
+  triggerCsv(`Username,Nama,Kelas,Jalur,Praktik,Kuis,NilaiAkhir\n"${session.username}","${session.nama}","${session.kelas}","${session.level}",${prakScore},${quizScore},${akhir}`, `Hasil_${session.nama.replace(/\s+/g,"_")}.csv`);
 }
 function triggerCsv(content, filename) {
   const a = document.createElement("a");
@@ -996,7 +1008,7 @@ function triggerCsv(content, filename) {
   a.download = filename; a.click();
 }
 
-// ==================== 6. GURU & 7. ADMIN DASHBOARDS ====================
+// ==================== 6. GURU & 7. ADMIN ====================
 let guruStudents = [];
 
 async function renderGuruDashboard() {
@@ -1036,10 +1048,15 @@ function renderGuruTable() {
   const fk = document.getElementById("filterKelas").value;
   const fj = document.getElementById("filterJalur").value;
   const rows = guruStudents.filter(s => (fk === "all" || s.kelas === fk) && (fj === "all" || s.jalur === fj));
-  document.getElementById("guruTbody").innerHTML = rows.map((s, idx) => `
+  const tbody = document.getElementById("guruTbody");
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Belum ada siswa yang mendaftar atau menyelesaikan evaluasi.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map((s, idx) => `
     <tr>
       <td>${idx + 1}</td>
-      <td><b>${esc(s.nama)}</b> ${s.is_dummy ? '<span class="badge b-out">Dummy</span>' : ''}<div style="font-size:11px;color:var(--muted);">${esc(s.rules)}</div></td>
+      <td><b>${esc(s.nama)}</b> <span style="font-size:11px;color:var(--muted);">(@${esc(s.username)})</span><div style="font-size:11px;color:var(--muted);">${esc(s.rules)}</div></td>
       <td>${esc(s.kelas)}</td>
       <td><span class="badge b-fw">${esc(s.jalur)}</span></td>
       <td>${s.skor_praktik}</td><td>${s.skor_kuis}</td><td><b>${s.nilai_akhir}</b></td>
@@ -1052,23 +1069,13 @@ function renderGuruTable() {
 function toggleKodeBox() { const b = document.getElementById("kodeBox"); b.style.display = b.style.display === "none" ? "block" : "none"; }
 async function saveGuruSettings() {
   const cc = document.getElementById("guruClassCode").value.trim();
-  if (serviceMode === "server") {
-    await apiPost("/api/guru/settings", { classCode: cc });
-  } else {
-    db.classCode = cc; saveLocalDB();
-    logEvent(session.nama, session.role, "UBAH_KODE_KELAS", cc || "(Bebas)");
-  }
+  if (serviceMode === "server") await apiPost("/api/guru/settings", { classCode: cc });
+  else { db.classCode = cc; saveLocalDB(); logEvent(session.username, session.role, "UBAH_KODE_KELAS", cc || "(Bebas)"); }
   alert("Kode kelas berhasil disimpan!");
 }
-async function clearDummyOnly() {
-  if (!confirm("Hapus semua data siswa dummy agar rekap hanya berisi siswa kelas nyata?")) return;
-  if (serviceMode === "server") await apiPost("/api/guru/clear-dummy", {});
-  else { db.students = db.students.filter(s => !s.is_dummy); saveLocalDB(); }
-  renderGuruDashboard();
-}
 function exportAllCsv() {
-  const lines = ["No,Nama,Kelas,Jalur,Praktik,Kuis,NilaiAkhir,Status,Update"];
-  guruStudents.forEach((s, i) => lines.push(`${i+1},"${s.nama}","${s.kelas}","${s.jalur}",${s.skor_praktik},${s.skor_kuis},${s.nilai_akhir},"${s.nilai_akhir>=75?"Tuntas":"Belum"}","${s.updated_at}"`));
+  const lines = ["No,Username,Nama,Kelas,Jalur,Praktik,Kuis,NilaiAkhir,Status,Update"];
+  guruStudents.forEach((s, i) => lines.push(`${i+1},"${s.username}","${s.nama}","${s.kelas}","${s.jalur}",${s.skor_praktik},${s.skor_kuis},${s.nilai_akhir},"${s.nilai_akhir>=75?"Tuntas":"Belum"}","${s.updated_at}"`));
   triggerCsv(lines.join("\n"), "Rekap_Nilai_Firewall_TKJ.csv");
 }
 
@@ -1080,24 +1087,32 @@ async function renderAdminDashboard() {
   }
   document.getElementById("adminStats").innerHTML = `
     <div class="stat-card"><div class="stat-lbl">Total Akun</div><div class="stat-val">${users.length}</div></div>
-    <div class="stat-card"><div class="stat-lbl">Total Data Siswa</div><div class="stat-val" style="color:var(--teal);">${students.length}</div></div>
+    <div class="stat-card"><div class="stat-lbl">Siswa Terdaftar</div><div class="stat-val" style="color:var(--teal);">${students.length}</div></div>
     <div class="stat-card"><div class="stat-lbl">Total Log Akses</div><div class="stat-val" style="color:var(--blue);">${logs.length}</div></div>
     <div class="stat-card"><div class="stat-lbl">Akun Aktif</div><div class="stat-val" style="color:var(--green);">${users.filter(u=>u.active).length}</div></div>
   `;
-  document.getElementById("adminLogsBody").innerHTML = logs.map(l => `
-    <tr><td style="font-size:11.5px;color:var(--muted);">${esc(l.time)}</td><td><b>${esc(l.username)}</b></td><td><span class="badge ${l.role==="admin"?"b-drp":(l.role==="guru"?"b-in":"b-fw")}">${esc(l.role)}</span></td><td><code>${esc(l.action)}</code></td><td style="font-size:12px;">${esc(l.detail)}</td></tr>
-  `).join("");
+  const lb = document.getElementById("adminLogsBody");
+  lb.innerHTML = !logs.length
+    ? '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Belum ada log aktivitas tercatat.</td></tr>'
+    : logs.map(l => `<tr><td style="font-size:11.5px;color:var(--muted);">${esc(l.time)}</td><td><b>${esc(l.username)}</b></td><td><span class="badge ${l.role==="admin"?"b-drp":(l.role==="guru"?"b-in":"b-fw")}">${esc(l.role)}</span></td><td><code>${esc(l.action)}</code></td><td style="font-size:12px;">${esc(l.detail)}</td></tr>`).join("");
+
   document.getElementById("adminUsersBody").innerHTML = users.map(u => `
-    <tr><td><b>${esc(u.username)}</b></td><td><span class="badge b-fw">${esc(u.role)}</span></td><td>${u.active ? '<span class="badge b-acc">Aktif</span>' : '<span class="badge b-drp">Nonaktif</span>'}</td><td><button class="icon-btn" onclick="toggleUser(${u.id})">${u.active ? "Matikan" : "Aktifkan"}</button> ${u.username !== "admin" ? `<button class="icon-btn" onclick="delUser(${u.id})">✕</button>` : ""}</td></tr>
+    <tr><td><b>${esc(u.username)}</b><div style="font-size:11px;color:var(--muted);">${esc(u.full_name || "")}</div></td><td><span class="badge b-fw">${esc(u.role)}</span></td><td>${u.active ? '<span class="badge b-acc">Aktif</span>' : '<span class="badge b-drp">Nonaktif</span>'}</td><td><button class="icon-btn" onclick="toggleUser(${u.id})">${u.active ? "Matikan" : "Aktifkan"}</button> ${u.username !== "admin" ? `<button class="icon-btn" onclick="delUser(${u.id})">✕</button>` : ""}</td></tr>
   `).join("");
 }
 
 async function addUser() {
-  const u = document.getElementById("newUName").value.trim(), p = document.getElementById("newUPass").value.trim(), r = document.getElementById("newURole").value;
+  const u = document.getElementById("newUName").value.trim(), p = document.getElementById("newUPass").value.trim();
+  const fn = document.getElementById("newUFull").value.trim() || u, kl = document.getElementById("newUKelas").value.trim() || "-";
+  const r = document.getElementById("newURole").value;
   if (!u || !p) return;
-  if (serviceMode === "server") await apiPost("/api/admin/users", { op: "add", username: u, password: p, role: r });
-  else { db.users.push({ id: Date.now(), username: u, pass: p, role: r, active: true }); saveLocalDB(); logEvent(session.nama, "admin", "TAMBAH_USER", `${u} (${r})`); }
-  document.getElementById("newUName").value = ""; document.getElementById("newUPass").value = "";
+  if (serviceMode === "server") await apiPost("/api/admin/users", { op: "add", username: u, password: p, fullName: fn, kelas: kl, role: r });
+  else {
+    db.users.push({ id: Date.now(), username: u, full_name: fn, kelas: kl, pass: p, role: r, active: true });
+    if (r === "siswa") db.students.unshift({ id: Date.now(), username: u, nama: fn, kelas: kl, jalur: "Pemula", skor_praktik: 0, skor_kuis: 0, nilai_akhir: 0, xp: 0, rules: "Belum mulai praktik", updated_at: "-" });
+    saveLocalDB(); logEvent(session.username, "admin", "TAMBAH_USER", `${u} (${r})`);
+  }
+  document.getElementById("newUName").value = ""; document.getElementById("newUPass").value = ""; document.getElementById("newUFull").value = ""; document.getElementById("newUKelas").value = "";
   renderAdminDashboard();
 }
 async function toggleUser(id) {
@@ -1107,18 +1122,22 @@ async function toggleUser(id) {
 }
 async function delUser(id) {
   if (serviceMode === "server") await apiPost("/api/admin/users", { op: "delete", id });
-  else { db.users = db.users.filter(x => x.id !== id); saveLocalDB(); }
+  else {
+    const u = db.users.find(x => x.id === id);
+    db.users = db.users.filter(x => x.id !== id);
+    if (u) db.students = db.students.filter(s => s.username !== u.username);
+    saveLocalDB();
+  }
   renderAdminDashboard();
 }
-async function resetDatabase() {
-  if (!confirm("Reset seluruh database kembali ke data dummy awal?")) return;
-  if (serviceMode === "server") await apiPost("/api/admin/reset-dummy", {});
-  else { db = getDefaultDB(); saveLocalDB(); }
+async function clearRealData() {
+  if (!confirm("Hapus seluruh data nilai siswa dan log aktivitas?")) return;
+  if (serviceMode === "server") await apiPost("/api/admin/clear-data", {});
+  else { db.students = []; db.accessLogs = []; saveLocalDB(); }
   renderAdminDashboard();
 }
 function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-populateDummyDropdown();
 detectServiceMode();
 </script>
 </body>
