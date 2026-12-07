@@ -1,0 +1,6 @@
+server.py
+start_server.bat
+*.db
+*.sqlite
+__pycache__/
+README.md
