@@ -1,0 +1,46 @@
+<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="sh3" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="640" height="400" rx="20" fill="#fffbeb"/>
+
+  <!-- Left: SALAH -->
+  <g transform="translate(24,24)" filter="url(#sh3)">
+    <rect width="284" height="352" rx="16" fill="#fee2e2" stroke="#ef4444" stroke-width="2.5"/>
+    <text x="142" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="900" fill="#991b1b">✖ URUTAN SALAH</text>
+
+    <rect x="20" y="54" width="244" height="72" rx="10" fill="#dc2626"/>
+    <text x="142" y="82" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="800" fill="#fff">Baris 0: DROP Semua</text>
+    <text x="142" y="106" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#fee2e2">Admin langsung terblokir!</text>
+
+    <path d="M 142 134 V 168" stroke="#dc2626" stroke-width="4" stroke-dasharray="5 5"/>
+    <text x="142" y="190" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="bold" fill="#991b1b">Tidak sempat dibaca</text>
+
+    <rect x="20" y="206" width="244" height="64" rx="10" fill="#94a3b8"/>
+    <text x="142" y="244" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="800" fill="#fff">Baris 1: ACCEPT Admin</text>
+
+    <rect x="28" y="292" width="228" height="40" rx="8" fill="#7f1d1d"/>
+    <text x="142" y="317" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="800" fill="#fff">🔒 ADMIN TERKUNCI!</text>
+  </g>
+
+  <!-- Right: BENAR -->
+  <g transform="translate(332,24)" filter="url(#sh3)">
+    <rect width="284" height="352" rx="16" fill="#dcfce7" stroke="#10b981" stroke-width="2.5"/>
+    <text x="142" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="900" fill="#065f46">✔ URUTAN BENAR</text>
+
+    <rect x="20" y="54" width="244" height="72" rx="10" fill="#059669"/>
+    <text x="142" y="82" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="800" fill="#fff">Baris 0: ACCEPT Admin</text>
+    <text x="142" y="106" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" fill="#d1fae5">Admin langsung masuk!</text>
+
+    <path d="M 142 134 V 184" stroke="#059669" stroke-width="4"/>
+    <polygon points="142,194 134,180 150,180" fill="#059669"/>
+
+    <rect x="20" y="206" width="244" height="64" rx="10" fill="#dc2626"/>
+    <text x="142" y="244" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="800" fill="#fff">Baris 1: DROP Siswa Lain</text>
+
+    <rect x="28" y="292" width="228" height="40" rx="8" fill="#065f46"/>
+    <text x="142" y="317" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13" font-weight="800" fill="#fff">✔ AMAN &amp; TERKENDALI</text>
+  </g>
+</svg>

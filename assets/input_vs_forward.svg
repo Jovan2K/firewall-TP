@@ -1,0 +1,79 @@
+<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <filter id="sh2" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+  <rect width="640" height="400" rx="20" fill="#f8fafc"/>
+
+  <!-- Top Card: INPUT -->
+  <g transform="translate(24,22)" filter="url(#sh2)">
+    <rect width="592" height="168" rx="16" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2.5"/>
+    <rect x="18" y="14" width="235" height="30" rx="8" fill="#6d28d9"/>
+    <text x="135" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="800" fill="#fff">1. CHAIN INPUT (Ke Router)</text>
+
+    <!-- Laptop -->
+    <g transform="translate(34,62)">
+      <rect width="120" height="84" rx="10" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+      <rect x="34" y="14" width="52" height="32" rx="4" fill="#1e1b4b"/>
+      <rect x="24" y="48" width="72" height="6" rx="3" fill="#7c3aed"/>
+      <text x="60" y="72" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="800" fill="#4c1d95">PC / Laptop</text>
+    </g>
+
+    <!-- Arrow stopping inside Router -->
+    <path d="M 164 104 L 288 104" stroke="#7c3aed" stroke-width="6" stroke-linecap="round"/>
+    <polygon points="300,104 284,94 284,114" fill="#7c3aed"/>
+    <text x="228" y="92" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11.5" font-weight="bold" fill="#5b21b6">WinBox / Ping</text>
+
+    <!-- Router Box -->
+    <g transform="translate(306,56)">
+      <rect width="160" height="94" rx="12" fill="#4c1d95"/>
+      <text x="80" y="38" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="15" font-weight="800" fill="#fff">MIKROTIK</text>
+      <rect x="24" y="52" width="112" height="26" rx="6" fill="#7c3aed"/>
+      <text x="80" y="69" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold" fill="#fff">Tujuan Akhir!</text>
+    </g>
+
+    <!-- Crossed out internet -->
+    <text x="530" y="102" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="bold" fill="#6d28d9">Berhenti di</text>
+    <text x="530" y="120" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="bold" fill="#6d28d9">Router</text>
+  </g>
+
+  <!-- Bottom Card: FORWARD -->
+  <g transform="translate(24,208)" filter="url(#sh2)">
+    <rect width="592" height="168" rx="16" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+    <rect x="18" y="14" width="278" height="30" rx="8" fill="#1d4ed8"/>
+    <text x="157" y="34" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="13.5" font-weight="800" fill="#fff">2. CHAIN FORWARD (Lewat Router)</text>
+
+    <!-- PC Siswa -->
+    <g transform="translate(34,62)">
+      <rect width="115" height="84" rx="10" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+      <rect x="34" y="14" width="47" height="32" rx="4" fill="#0f172a"/>
+      <rect x="48" y="46" width="19" height="6" fill="#2563eb"/>
+      <text x="57" y="72" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="800" fill="#1e3a8a">PC Siswa</text>
+    </g>
+
+    <path d="M 156 104 L 222 104" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+    <polygon points="234,104 220,94 220,114" fill="#2563eb"/>
+
+    <!-- Router Pass-through -->
+    <g transform="translate(238,56)">
+      <rect width="128" height="94" rx="12" fill="#1e3a8a"/>
+      <text x="64" y="38" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="14" font-weight="800" fill="#fff">MIKROTIK</text>
+      <rect x="16" y="52" width="96" height="26" rx="6" fill="#2563eb"/>
+      <text x="64" y="69" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold" fill="#fff">Numpang Lewat</text>
+    </g>
+
+    <path d="M 372 104 L 434 104" stroke="#2563eb" stroke-width="6" stroke-linecap="round"/>
+    <polygon points="446,104 432,94 432,114" fill="#2563eb"/>
+    <text x="406" y="92" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="11" font-weight="bold" fill="#1e40af">Web</text>
+
+    <!-- Internet Globe -->
+    <g transform="translate(450,62)">
+      <rect width="115" height="84" rx="10" fill="#fff" stroke="#0284c7" stroke-width="2"/>
+      <circle cx="57" cy="34" r="18" fill="#0ea5e9" opacity="0.2" stroke="#0284c7" stroke-width="2.5"/>
+      <ellipse cx="57" cy="34" rx="8" ry="18" fill="none" stroke="#0284c7" stroke-width="2"/>
+      <line x1="39" y1="34" x2="75" y2="34" stroke="#0284c7" stroke-width="2"/>
+      <text x="57" y="72" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="12" font-weight="800" fill="#0369a1">INTERNET</text>
+    </g>
+  </g>
+</svg>
