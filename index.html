@@ -256,7 +256,7 @@
       <div class="card">
         <div class="card-head">🛡️ Portal LabNet Shield</div>
         <div class="card-body">
-          <img src="assets/mikrotik_lab.jpg" alt="Ilustrasi MikroTik Lab" class="hero-img">
+          <img src="assets/mikrotik_lab.jpg" alt="Ilustrasi MikroTik Lab" class="hero-img" decoding="async">
           <p style="color:var(--muted); line-height:1.55;">
             Satu portal untuk <b>Siswa</b>, <b>Guru</b>, dan <b>Admin</b>. Masuk dengan akun Anda untuk mulai belajar firewall MikroTik, memantau kelas, atau mengelola akses sistem.
           </p>
@@ -271,6 +271,8 @@
             <button class="auth-tab" id="tabRegBtn" onclick="switchAuth('register')">📝 Daftar Siswa Baru</button>
           </div>
 
+          <div id="authMsg" style="display:none;margin-bottom:11px;padding:9px 12px;border-radius:8px;font-size:12.5px;font-weight:700;background:#fee2e2;border:1px solid #fca5a5;color:#991b1b;"></div>
+
           <!-- FORM LOGIN TUNGGAL -->
           <form id="loginForm" onsubmit="event.preventDefault(); handlePortalLogin();">
             <div class="field">
@@ -281,7 +283,7 @@
               <label>Password</label>
               <input type="password" id="loginPass" placeholder="Masukkan password" required>
             </div>
-            <button type="submit" class="btn btn-teal" style="width:100%; padding:12px; font-size:14.5px;">
+            <button type="submit" id="loginSubmitBtn" class="btn btn-teal" style="width:100%; padding:12px; font-size:14.5px;">
               Masuk ke Portal →
             </button>
           </form>
@@ -300,7 +302,7 @@
               <div><label>Buat Username</label><input type="text" id="regUser" placeholder="Contoh: budi_tkj1" required></div>
               <div><label>Buat Password</label><input type="password" id="regPass" placeholder="Minimal 4 karakter" required></div>
             </div>
-            <button type="submit" class="btn btn-primary" style="width:100%; padding:12px; font-size:14.5px;">
+            <button type="submit" id="regSubmitBtn" class="btn btn-primary" style="width:100%; padding:12px; font-size:14.5px;">
               Daftar &amp; Mulai Belajar →
             </button>
           </form>
@@ -420,7 +422,7 @@
       <div class="card">
         <div class="card-head">
           <span>🌐 Arena Pertahanan Jaringan</span>
-          <button class="btn btn-green" style="padding:5px 12px;" onclick="runAllWaves()">⚡ Jalankan Semua Misi</button>
+          <button id="runAllBtn" class="btn btn-green" style="padding:5px 12px;" onclick="runAllWaves()">⚡ Jalankan Semua Misi</button>
         </div>
         <div class="card-body">
           <div class="stage" id="arenaStage">
@@ -638,13 +640,24 @@ function loadLocalDB() {
 function saveLocalDB() { localStorage.setItem(DB_KEY, JSON.stringify(db)); }
 
 let serviceError = "";
+let modeReadyPromise = null;
+
+async function fetchWithTimeout(url, opts = {}, ms = 9000) {
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...opts, signal: ctrl.signal });
+  } finally {
+    clearTimeout(tid);
+  }
+}
 
 async function detectServiceMode() {
   const badge = document.getElementById("srvBadge");
   serviceError = "";
   if (location.protocol.startsWith("http")) {
     try {
-      const r = await fetch("/api/health", { cache: "no-store" });
+      const r = await fetchWithTimeout("/api/health", { cache: "no-store" }, 6000);
       const raw = await r.text();
       let j = null;
       try { j = raw ? JSON.parse(raw) : null; } catch (e) { j = null; }
@@ -679,7 +692,7 @@ async function detectServiceMode() {
         return;
       }
     } catch (e) {
-      serviceError = e.message || "Gagal menghubungi /api/health";
+      serviceError = (e && e.name === "AbortError") ? "Koneksi /api/health timeout" : (e.message || "Gagal menghubungi /api/health");
     }
   }
   serviceMode = "web";
@@ -691,13 +704,13 @@ async function apiPost(endpoint, payload) {
   const headers = { "Content-Type": "application/json" };
   if (authToken) headers["Authorization"] = "Bearer " + authToken;
   try {
-    const r = await fetch(endpoint, { method: "POST", headers, body: JSON.stringify(payload) });
+    const r = await fetchWithTimeout(endpoint, { method: "POST", headers, body: JSON.stringify(payload) }, 10000);
     const raw = await r.text();
     let data = {};
     try { data = raw ? JSON.parse(raw) : {}; } catch (e) { data = { error: raw.slice(0, 200) || `HTTP ${r.status}` }; }
     return { status: r.status, data };
   } catch (e) {
-    return { status: 0, data: { error: e.message || "Gagal terhubung ke server" } };
+    return { status: 0, data: { error: (e && e.name === "AbortError") ? "Server terlalu lama merespons (timeout), silakan coba lagi." : (e.message || "Gagal terhubung ke server") } };
   }
 }
 
@@ -714,10 +727,23 @@ async function logEvent(user, role, action, detail) {
 // ==================== 1 PORTAL LOGIN & REGISTER ====================
 let session = null;
 let rules = [];
-let hearts = 3, maxHearts = 3, xp = 0, waveStatus = {}, busy = false, quizScore = 0, quizCorrect = 0;
+let hearts = 3, maxHearts = 3, xp = 0, waveStatus = {}, busy = false, batchRunning = false, quizScore = 0, quizCorrect = 0;
 let chosenLevel = "Pemula";
+let authBusy = false;
+
+function showAuthMsg(msg) {
+  const el = document.getElementById("authMsg");
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = "block";
+}
+function clearAuthMsg() {
+  const el = document.getElementById("authMsg");
+  if (el) { el.style.display = "none"; el.textContent = ""; }
+}
 
 function switchAuth(mode) {
+  clearAuthMsg();
   document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
   document.getElementById("tabRegBtn").classList.toggle("active", mode === "register");
   document.getElementById("loginForm").style.display = (mode === "login") ? "block" : "none";
@@ -725,29 +751,47 @@ function switchAuth(mode) {
 }
 
 async function handlePortalLogin() {
+  if (authBusy) return;
   const u = document.getElementById("loginUser").value.trim();
   const p = document.getElementById("loginPass").value.trim();
   if (!u || !p) return;
 
-  if (serviceMode === "server") {
-    const res = await apiPost("/api/login", { username: u, password: p });
-    if (res.status !== 200) { alert(res.data.error || "Username atau password salah!"); return; }
-    authToken = res.data.token;
-    session = { role: res.data.role, username: res.data.username, nama: res.data.fullName, kelas: res.data.kelas, level: "Pemula" };
-  } else {
-    const found = db.users.find(x => x.username === u && x.pass === p && x.active);
-    if (!found) {
-      logEvent(u, "unknown", "LOGIN_GAGAL", "Username/password salah atau akun nonaktif");
-      alert("Username atau password salah!");
-      return;
+  clearAuthMsg();
+  authBusy = true;
+  const btn = document.getElementById("loginSubmitBtn");
+  const origTxt = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "⏳ Memeriksa akun...";
+  try {
+    if (modeReadyPromise) await modeReadyPromise;
+    if (serviceMode === "server") {
+      const res = await apiPost("/api/login", { username: u, password: p });
+      if (!res || res.status !== 200) {
+        showAuthMsg((res && res.data && res.data.error) || "Username atau password salah!");
+        return;
+      }
+      authToken = res.data.token;
+      session = { role: res.data.role, username: res.data.username, nama: res.data.fullName, kelas: res.data.kelas, level: "Pemula" };
+    } else {
+      const found = db.users.find(x => x.username === u && x.pass === p && x.active);
+      if (!found) {
+        logEvent(u, "unknown", "LOGIN_GAGAL", "Username/password salah atau akun nonaktif");
+        showAuthMsg("Username atau password salah!");
+        return;
+      }
+      session = { role: found.role, username: found.username, nama: found.full_name || found.username, kelas: found.kelas || "-", level: "Pemula" };
+      logEvent(found.username, found.role, `LOGIN_${found.role.toUpperCase()}`, "Masuk melalui portal utama");
     }
-    session = { role: found.role, username: found.username, nama: found.full_name || found.username, kelas: found.kelas || "-", level: "Pemula" };
-    logEvent(found.username, found.role, `LOGIN_${found.role.toUpperCase()}`, "Masuk melalui portal utama");
+    enterPortalByRole();
+  } finally {
+    authBusy = false;
+    btn.disabled = false;
+    btn.textContent = origTxt;
   }
-  enterPortalByRole();
 }
 
 async function handleRegisterSiswa() {
+  if (authBusy) return;
   const nama = document.getElementById("regNama").value.trim();
   const kelas = document.getElementById("regKelas").value.trim();
   const code = document.getElementById("regCode").value.trim();
@@ -755,29 +799,45 @@ async function handleRegisterSiswa() {
   const p = document.getElementById("regPass").value.trim();
   if (!nama || !kelas || !u || !p) return;
 
-  if (serviceMode === "server") {
-    const res = await apiPost("/api/register", { nama, kelas, username: u, password: p, classCode: code });
-    if (res.status !== 200) { alert(res.data.error || "Gagal mendaftar"); return; }
-    authToken = res.data.token;
-    session = { role: "siswa", username: res.data.username, nama: res.data.fullName, kelas: res.data.kelas, level: "Pemula" };
-  } else {
-    if (db.classCode && code.toUpperCase() !== db.classCode.toUpperCase()) {
-      logEvent(u, "siswa", "DAFTAR_GAGAL", `Kode kelas salah (${code})`);
-      alert("Kode kelas salah! Minta kode kelas kepada guru.");
-      return;
+  clearAuthMsg();
+  authBusy = true;
+  const btn = document.getElementById("regSubmitBtn");
+  const origTxt = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "⏳ Mendaftarkan akun...";
+  try {
+    if (modeReadyPromise) await modeReadyPromise;
+    if (serviceMode === "server") {
+      const res = await apiPost("/api/register", { nama, kelas, username: u, password: p, classCode: code });
+      if (!res || res.status !== 200) {
+        showAuthMsg((res && res.data && res.data.error) || "Gagal mendaftar");
+        return;
+      }
+      authToken = res.data.token;
+      session = { role: "siswa", username: res.data.username, nama: res.data.fullName, kelas: res.data.kelas, level: "Pemula" };
+    } else {
+      if (db.classCode && code.toUpperCase() !== db.classCode.toUpperCase()) {
+        logEvent(u, "siswa", "DAFTAR_GAGAL", `Kode kelas salah (${code})`);
+        showAuthMsg("Kode kelas salah! Minta kode kelas kepada guru.");
+        return;
+      }
+      if (db.users.some(x => x.username === u)) {
+        showAuthMsg("Username sudah dipakai, gunakan username lain.");
+        return;
+      }
+      const nowStr = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
+      db.users.push({ id: Date.now(), username: u, full_name: nama, kelas, pass: p, role: "siswa", active: true });
+      db.students.unshift({ id: Date.now(), username: u, nama, kelas, jalur: "Pemula", skor_praktik: 0, skor_kuis: 0, nilai_akhir: 0, xp: 0, rules: "Belum mulai praktik", updated_at: nowStr });
+      saveLocalDB();
+      logEvent(u, "siswa", "DAFTAR_SISWA", `Akun baru: ${nama} (${kelas})`);
+      session = { role: "siswa", username: u, nama, kelas, level: "Pemula" };
     }
-    if (db.users.some(x => x.username === u)) {
-      alert("Username sudah dipakai, gunakan username lain.");
-      return;
-    }
-    const nowStr = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
-    db.users.push({ id: Date.now(), username: u, full_name: nama, kelas, pass: p, role: "siswa", active: true });
-    db.students.unshift({ id: Date.now(), username: u, nama, kelas, jalur: "Pemula", skor_praktik: 0, skor_kuis: 0, nilai_akhir: 0, xp: 0, rules: "Belum mulai praktik", updated_at: nowStr });
-    saveLocalDB();
-    logEvent(u, "siswa", "DAFTAR_SISWA", `Akun baru: ${nama} (${kelas})`);
-    session = { role: "siswa", username: u, nama, kelas, level: "Pemula" };
+    enterPortalByRole();
+  } finally {
+    authBusy = false;
+    btn.disabled = false;
+    btn.textContent = origTxt;
   }
-  enterPortalByRole();
 }
 
 function enterPortalByRole() {
@@ -860,6 +920,10 @@ const WAVES = [
 const TARGET_TXT = { winbox: "WinBox (8291)", ping: "Ping (ICMP)", badweb: "Situs Terlarang", lms: "Portal LMS", allweb: "Semua Web (80,443)", telnet: "Telnet (23)" };
 
 function enterPractice() {
+  busy = false;
+  batchRunning = false;
+  const pktEl = document.getElementById("pkt");
+  if (pktEl) { pktEl.style.transition = "none"; pktEl.style.display = "none"; }
   document.getElementById("st-materi").classList.add("done");
   document.getElementById("hudLevel").textContent = "Jalur: " + session.level;
   document.getElementById("hintBtn").style.display = (session.level === "Pemula") ? "inline-flex" : "none";
@@ -874,12 +938,13 @@ function showHint() {
   hd.innerHTML = "💡 <b>Petunjuk Umum:</b> Perhatikan perbedaan tujuan paket (masuk ke Router vs melewati Router ke Web), dan ingat prinsip <i>First-Match</i>: aturan khusus selalu diletakkan di atas aturan umum!";
 }
 function addRule() {
+  if (busy || batchRunning) return;
   rules.push({ chain: document.getElementById("fChain").value, src: document.getElementById("fSrc").value, target: document.getElementById("fTarget").value, action: document.getElementById("fAction").value });
   waveStatus = {}; renderPractice();
 }
-function move(i, d) { const t = i + d; if (t < 0 || t >= rules.length) return; [rules[i], rules[t]] = [rules[t], rules[i]]; waveStatus = {}; renderPractice(); }
-function del(i) { rules.splice(i, 1); waveStatus = {}; renderPractice(); }
-function clearRules() { rules = []; waveStatus = {}; document.getElementById("gameFeedback").className = "feedback-line"; document.getElementById("gameFeedback").textContent = "Semua aturan dikosongkan. Silakan rancang ulang!"; renderPractice(); }
+function move(i, d) { if (busy || batchRunning) return; const t = i + d; if (t < 0 || t >= rules.length) return; [rules[i], rules[t]] = [rules[t], rules[i]]; waveStatus = {}; renderPractice(); }
+function del(i) { if (busy || batchRunning) return; rules.splice(i, 1); waveStatus = {}; renderPractice(); }
+function clearRules() { if (busy || batchRunning) return; rules = []; waveStatus = {}; document.getElementById("gameFeedback").className = "feedback-line"; document.getElementById("gameFeedback").textContent = "Semua aturan dikosongkan. Silakan rancang ulang!"; renderPractice(); }
 function ruleMatch(r, p) {
   if (r.chain !== p.chain) return false;
   if (!(r.src === "LAN" || r.src === p.src)) return false;
@@ -890,58 +955,93 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function getVisibleWaves() { return WAVES.filter(w => !w.pengayaanOnly || session?.level === "Pengayaan"); }
 
 async function runWave(waveId) {
-  if (busy) return;
+  if (busy) return false;
   const wave = WAVES.find(w => w.id === waveId);
-  if (!wave) return;
+  if (!wave) return false;
   busy = true;
-  let waveOk = true, failReason = "";
+  let waveOk = true, failReason = "", heartsDepleted = false;
   const pktEl = document.getElementById("pkt");
   const pos = (x, y) => { pktEl.style.left = (x/600*100)+"%"; pktEl.style.top = (y/235*100)+"%"; };
 
-  for (const p of wave.packets) {
-    document.getElementById("rChain").textContent = p.chain.toUpperCase();
-    pktEl.className = "pkt"; pktEl.textContent = p.label; pktEl.style.display = "block";
-    pos(p.from[0], p.from[1]); await sleep(80);
-    pktEl.style.transition = "left 0.35s ease, top 0.35s ease";
-    pos(p.mid[0], p.mid[1]); await sleep(370);
+  try {
+    for (const p of wave.packets) {
+      document.getElementById("rChain").textContent = p.chain.toUpperCase();
+      pktEl.style.transition = "none";
+      pktEl.className = "pkt"; pktEl.textContent = p.label; pktEl.style.display = "block";
+      pos(p.from[0], p.from[1]); await sleep(50);
+      pktEl.style.transition = "left 0.28s ease, top 0.28s ease";
+      pos(p.mid[0], p.mid[1]); await sleep(300);
 
-    let hit = -1;
-    const rows = document.querySelectorAll(".rule-item");
-    for (let i = 0; i < rules.length; i++) {
-      if (rows[i]) rows[i].classList.add("scan");
-      await sleep(120);
-      if (ruleMatch(rules[i], p)) {
-        hit = i;
-        if (rows[i]) { rows[i].classList.remove("scan"); rows[i].classList.add(rules[i].action === "accept" ? "hit-ok" : "hit-bad"); }
+      let hit = -1;
+      const rows = document.querySelectorAll(".rule-item");
+      for (let i = 0; i < rules.length; i++) {
+        if (rows[i]) rows[i].classList.add("scan");
+        await sleep(90);
+        if (ruleMatch(rules[i], p)) {
+          hit = i;
+          if (rows[i]) { rows[i].classList.remove("scan"); rows[i].classList.add(rules[i].action === "accept" ? "hit-ok" : "hit-bad"); }
+          break;
+        }
+        if (rows[i]) rows[i].classList.remove("scan");
+      }
+      const res = hit >= 0 ? rules[hit].action : "accept";
+      if (res === "drop") { pktEl.classList.add("bad"); pktEl.textContent = "✖ DROP"; }
+      else { pktEl.classList.add("ok"); pktEl.textContent = hit < 0 ? "✔ ACCEPT (Default)" : "✔ ACCEPT"; if (p.chain === "forward") pos(p.to[0], p.to[1]); }
+      await sleep(340);
+      pktEl.style.transition = "none"; pktEl.style.display = "none";
+
+      if (res !== p.expect) {
+        waveOk = false;
+        failReason = hit < 0
+          ? `Paket ${p.label} lolos diterima (Default Accept) karena belum ada aturan DROP yang cocok!`
+          : `Paket ${p.label} menghasilkan ${res.toUpperCase()} (Rule #${hit}), seharusnya ${p.expect.toUpperCase()}!`;
         break;
       }
-      if (rows[i]) rows[i].classList.remove("scan");
     }
-    const res = hit >= 0 ? rules[hit].action : "accept";
-    if (res === "drop") { pktEl.classList.add("bad"); pktEl.textContent = "✖ DROP"; }
-    else { pktEl.classList.add("ok"); pktEl.textContent = "✔ ACCEPT"; if (p.chain === "forward") pos(p.to[0], p.to[1]); }
-    await sleep(420);
-    pktEl.style.transition = "none"; pktEl.style.display = "none";
 
-    if (res !== p.expect) { waveOk = false; failReason = `Paket ${p.label} menghasilkan ${res.toUpperCase()}, seharusnya ${p.expect.toUpperCase()}!`; break; }
+    const fb = document.getElementById("gameFeedback");
+    if (waveOk) {
+      if (waveStatus[waveId] !== "clear") xp += 30;
+      waveStatus[waveId] = "clear";
+      fb.className = "feedback-line ok"; fb.textContent = `✔ ${wave.title} BERHASIL! (+30 XP)`;
+    } else {
+      waveStatus[waveId] = "fail"; hearts = Math.max(0, hearts - 1);
+      document.getElementById("arenaStage").classList.add("shake");
+      setTimeout(() => document.getElementById("arenaStage").classList.remove("shake"), 380);
+      fb.className = "feedback-line bad";
+      if (hearts === 0) {
+        hearts = maxHearts;
+        heartsDepleted = true;
+        fb.textContent = `💔 Nyawa Router habis & otomatis dipulihkan! (${failReason})`;
+      } else {
+        fb.textContent = `✖ MISI GAGAL (-1 ❤️): ${failReason}`;
+      }
+    }
+  } finally {
+    pktEl.style.transition = "none";
+    pktEl.style.display = "none";
+    busy = false;
+    renderPractice();
   }
-
-  const fb = document.getElementById("gameFeedback");
-  if (waveOk) {
-    if (waveStatus[waveId] !== "clear") xp += 30;
-    waveStatus[waveId] = "clear";
-    fb.className = "feedback-line ok"; fb.textContent = `✔ ${wave.title} BERHASIL! (+30 XP)`;
-  } else {
-    waveStatus[waveId] = "fail"; hearts = Math.max(0, hearts - 1);
-    document.getElementById("arenaStage").classList.add("shake");
-    setTimeout(() => document.getElementById("arenaStage").classList.remove("shake"), 380);
-    fb.className = "feedback-line bad"; fb.textContent = `✖ MISI GAGAL (-1 ❤️): ${failReason}`;
-    if (hearts === 0) { alert("Nyawa Router habis! Nyawa dipulihkan untuk mencoba lagi."); hearts = maxHearts; }
-  }
-  busy = false; renderPractice();
+  return heartsDepleted;
 }
 
-async function runAllWaves() { for (const w of getVisibleWaves()) { await runWave(w.id); await sleep(120); } }
+async function runAllWaves() {
+  if (busy || batchRunning) return;
+  batchRunning = true;
+  const btn = document.getElementById("runAllBtn");
+  if (btn) btn.disabled = true;
+  try {
+    for (const w of getVisibleWaves()) {
+      const depleted = await runWave(w.id);
+      if (depleted) break;
+      await sleep(100);
+    }
+  } finally {
+    batchRunning = false;
+    if (btn) btn.disabled = false;
+  }
+}
 
 function renderPractice() {
   const vis = getVisibleWaves();
@@ -1260,7 +1360,7 @@ function fmtTime(ts) {
 }
 function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-detectServiceMode();
+modeReadyPromise = detectServiceMode();
 </script>
 </body>
 </html>
